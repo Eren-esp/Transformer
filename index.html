@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transformatör Sanal Laboratuvarı</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4f6f9;
+      color: #333;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      background: #fff;
+      max-width: 900px;
+      width: 100%;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+    h1 {
+      text-align: center;
+      color: #1e3a8a;
+      margin-bottom: 20px;
+      font-size: 24px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 25px;
+    }
+    @media (max-width: 700px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: #f8fafc;
+      padding: 18px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    .control-group {
+      margin-bottom: 15px;
+    }
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      margin-bottom: 5px;
+      font-size: 14px;
+    }
+    input[type="range"] {
+      width: 100%;
+      cursor: pointer;
+    }
+    .results-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .card {
+      background: #fff;
+      padding: 12px;
+      border-radius: 8px;
+      border-left: 4px solid #3b82f6;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+    }
+    .card.loss { border-left-color: #ef4444; }
+    .card.eff { border-left-color: #10b981; }
+    .card span {
+      display: block;
+      font-size: 12px;
+      color: #64748b;
+    }
+    .card strong {
+      font-size: 18px;
+      color: #0f172a;
+    }
+    canvas {
+      width: 100%;
+      height: 180px;
+      background: #0f172a;
+      border-radius: 8px;
+      margin-top: 15px;
+    }
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Transformatör Sarım, Kayıp ve Verim Laboratuvarı</h1>
+  
+  <div class="grid">
+    <!-- Kontroller -->
+    <div class="panel">
+      <div class="control-group">
+        <label>Giriş Gerilimi (V₁): <span id="v1-val">220 V</span></label>
+        <input type="range" id="v1" min="50" max="400" value="220">
+      </div>
+      <div class="control-group">
+        <label>Birincil Sarım (N₁): <span id="n1-val">500</span></label>
+        <input type="range" id="n1" min="100" max="1000" step="50" value="500">
+      </div>
+      <div class="control-group">
+        <label>İkincil Sarım (N₂): <span id="n2-val">250</span></label>
+        <input type="range" id="n2" min="50" max="1000" step="50" value="250">
+      </div>
+      <div class="control-group">
+        <label>Yük Direnci (R_yük): <span id="rload-val">50 Ω</span></label>
+        <input type="range" id="rload" min="10" max="200" step="5" value="50">
+      </div>
+      <div class="control-group">
+        <label>Demir (Çekirdek) Kaybı (P_Fe): <span id="pfe-val">15 W</span></label>
+        <input type="range" id="pfe" min="0" max="100" step="5" value="15">
+      </div>
+      <div class="control-group">
+        <label>Toplam Sargı Direnci (R_sargı): <span id="rw-val">2.0 Ω</span></label>
+        <input type="range" id="rw" min="0" max="10" step="0.5" value="2.0">
+      </div>
+    </div>
+
+    <!-- Sonuçlar ve Grafik -->
+    <div class="panel">
+      <div class="results-grid">
+        <div class="card">
+          <span>Çıkış Gerilimi (V₂)</span>
+          <strong id="v2-out">0 V</strong>
+        </div>
+        <div class="card">
+          <span>Çıkış Akımı (I₂)</span>
+          <strong id="i2-out">0 A</strong>
+        </div>
+        <div class="card">
+          <span>Çıkış Gücü (P_çıkış)</span>
+          <strong id="pout-out">0 W</strong>
+        </div>
+        <div class="card">
+          <span>Giriş Gücü (P_giriş)</span>
+          <strong id="pin-out">0 W</strong>
+        </div>
+        <div class="card loss">
+          <span>Bakır Kaybı (P_Cu = I₂²·R)</span>
+          <strong id="pcu-out">0 W</strong>
+        </div>
+        <div class="card eff">
+          <span>Verim (η)</span>
+          <strong id="eff-out">0 %</strong>
+        </div>
+      </div>
+
+      <canvas id="waveCanvas" width="400" height="180"></canvas>
+      <div class="legend">
+        <span><i class="dot" style="background:#38bdf8;"></i>Giriş (V₁)</span>
+        <span><i class="dot" style="background:#facc15;"></i>Çıkış (V₂)</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const inputs = ['v1', 'n1', 'n2', 'rload', 'pfe', 'rw'];
+  const canvas = document.getElementById('waveCanvas');
+  const ctx = canvas.getContext('2d');
+  let phase = 0;
+
+  function calculate() {
+    const v1 = parseFloat(document.getElementById('v1').value);
+    const n1 = parseFloat(document.getElementById('n1').value);
+    const n2 = parseFloat(document.getElementById('n2').value);
+    const rload = parseFloat(document.getElementById('rload').value);
+    const pfe = parseFloat(document.getElementById('pfe').value);
+    const rw = parseFloat(document.getElementById('rw').value);
+
+    document.getElementById('v1-val').textContent = v1 + ' V';
+    document.getElementById('n1-val').textContent = n1;
+    document.getElementById('n2-val').textContent = n2;
+    document.getElementById('rload-val').textContent = rload + ' Ω';
+    document.getElementById('pfe-val').textContent = pfe + ' W';
+    document.getElementById('rw-val').textContent = rw.toFixed(1) + ' Ω';
+
+    const v2 = v1 * (n2 / n1);
+    const i2 = v2 / rload;
+    const pout = v2 * i2;
+    const pcu = Math.pow(i2, 2) * rw;
+    const pin = pout + pfe + pcu;
+    const eff = pin > 0 ? (pout / pin) * 100 : 0;
+
+    document.getElementById('v2-out').textContent = v2.toFixed(1) + ' V';
+    document.getElementById('i2-out').textContent = i2.toFixed(2) + ' A';
+    document.getElementById('pout-out').textContent = pout.toFixed(1) + ' W';
+    document.getElementById('pin-out').textContent = pin.toFixed(1) + ' W';
+    document.getElementById('pcu-out').textContent = pcu.toFixed(1) + ' W';
+    document.getElementById('eff-out').textContent = eff.toFixed(1) + ' %';
+
+    return { v1, v2 };
+  }
+
+  function drawWave() {
+    const { v1, v2 } = calculate();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Eksen çizgisi
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, canvas.height / 2);
+    ctx.lineTo(canvas.width, canvas.height / 2);
+    ctx.stroke();
+
+    const maxScale = 400; // Ölçekleme için referans maksimum voltaj
+    const midY = canvas.height / 2;
+
+    // Giriş Dalgası (V1)
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let x = 0; x < canvas.width; x++) {
+      const amp1 = (v1 / maxScale) * (midY - 15);
+      const y = midY - Math.sin((x * 0.04) + phase) * amp1;
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Çıkış Dalgası (V2)
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let x = 0; x < canvas.width; x++) {
+      const clampedV2 = Math.min(v2, maxScale);
+      const amp2 = (clampedV2 / maxScale) * (midY - 15);
+      const y = midY - Math.sin((x * 0.04) + phase) * amp2;
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    phase -= 0.05;
+    requestAnimationFrame(drawWave);
+  }
+
+  inputs.forEach(id => {
+    document.getElementById(id).addEventListener('input', calculate);
+  });
+
+  drawWave();
+</script>
+
+</body>
+</html>
