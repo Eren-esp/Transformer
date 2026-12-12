@@ -3,47 +3,62 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Transformatör Sanal Laboratuvarı</title>
+  <title>Transformatör Sanal Laboratuvarı (Görselli)</title>
   <style>
     body {
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background-color: #f4f6f9;
-      color: #333;
+      background-color: #f1f5f9;
+      color: #1e293b;
       margin: 0;
       padding: 20px;
       display: flex;
       justify-content: center;
     }
     .container {
-      background: #fff;
-      max-width: 900px;
+      background: #ffffff;
+      max-width: 1050px;
       width: 100%;
       padding: 25px;
-      border-radius: 12px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      border-radius: 14px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
     }
     h1 {
       text-align: center;
       color: #1e3a8a;
+      margin-top: 0;
       margin-bottom: 20px;
       font-size: 24px;
+    }
+    .top-visual {
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .top-visual canvas {
+      width: 100%;
+      max-width: 750px;
+      height: 230px;
+      display: block;
+      margin: 0 auto;
     }
     .grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 25px;
     }
-    @media (max-width: 700px) {
+    @media (max-width: 768px) {
       .grid { grid-template-columns: 1fr; }
     }
     .panel {
       background: #f8fafc;
       padding: 18px;
-      border-radius: 8px;
+      border-radius: 10px;
       border: 1px solid #e2e8f0;
     }
     .control-group {
-      margin-bottom: 15px;
+      margin-bottom: 14px;
     }
     .control-group label {
       display: flex;
@@ -60,7 +75,6 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
-      margin-top: 10px;
     }
     .card {
       background: #fff;
@@ -80,9 +94,9 @@
       font-size: 18px;
       color: #0f172a;
     }
-    canvas {
+    #waveCanvas {
       width: 100%;
-      height: 180px;
+      height: 150px;
       background: #0f172a;
       border-radius: 8px;
       margin-top: 15px;
@@ -106,10 +120,15 @@
 <body>
 
 <div class="container">
-  <h1>Transformatör Sarım, Kayıp ve Verim Laboratuvarı</h1>
+  <h1>Transformatör Sanal Laboratuvarı</h1>
+
+  <!-- Canlı Transformatör Çekirdek ve Sargı Görseli -->
+  <div class="top-visual">
+    <canvas id="transformerCanvas" width="750" height="230"></canvas>
+  </div>
   
   <div class="grid">
-    <!-- Kontroller -->
+    <!-- Sol Panel: Kontroller -->
     <div class="panel">
       <div class="control-group">
         <label>Giriş Gerilimi (V₁): <span id="v1-val">220 V</span></label>
@@ -137,7 +156,7 @@
       </div>
     </div>
 
-    <!-- Sonuçlar ve Grafik -->
+    <!-- Sağ Panel: Hesaplamalar ve Osiloskop -->
     <div class="panel">
       <div class="results-grid">
         <div class="card">
@@ -157,7 +176,7 @@
           <strong id="pin-out">0 W</strong>
         </div>
         <div class="card loss">
-          <span>Bakır Kaybı (P_Cu = I₂²·R)</span>
+          <span>Bakır Kaybı (P_Cu)</span>
           <strong id="pcu-out">0 W</strong>
         </div>
         <div class="card eff">
@@ -166,10 +185,10 @@
         </div>
       </div>
 
-      <canvas id="waveCanvas" width="400" height="180"></canvas>
+      <canvas id="waveCanvas" width="400" height="150"></canvas>
       <div class="legend">
-        <span><i class="dot" style="background:#38bdf8;"></i>Giriş (V₁)</span>
-        <span><i class="dot" style="background:#facc15;"></i>Çıkış (V₂)</span>
+        <span><i class="dot" style="background:#38bdf8;"></i>Giriş Dalgası (V₁)</span>
+        <span><i class="dot" style="background:#facc15;"></i>Çıkış Dalgası (V₂)</span>
       </div>
     </div>
   </div>
@@ -177,8 +196,12 @@
 
 <script>
   const inputs = ['v1', 'n1', 'n2', 'rload', 'pfe', 'rw'];
-  const canvas = document.getElementById('waveCanvas');
-  const ctx = canvas.getContext('2d');
+  const waveCanvas = document.getElementById('waveCanvas');
+  const wCtx = waveCanvas.getContext('2d');
+  
+  const tfCanvas = document.getElementById('transformerCanvas');
+  const tCtx = tfCanvas.getContext('2d');
+  
   let phase = 0;
 
   function calculate() {
@@ -210,59 +233,91 @@
     document.getElementById('pcu-out').textContent = pcu.toFixed(1) + ' W';
     document.getElementById('eff-out').textContent = eff.toFixed(1) + ' %';
 
-    return { v1, v2 };
+    return { v1, v2, n1, n2, rload, pfe };
   }
 
-  function drawWave() {
-    const { v1, v2 } = calculate();
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  function drawTransformer(data) {
+    tCtx.clearRect(0, 0, tfCanvas.width, tfCanvas.height);
 
-    // Eksen çizgisi
-    ctx.strokeStyle = '#334155';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(0, canvas.height / 2);
-    ctx.lineTo(canvas.width, canvas.height / 2);
-    ctx.stroke();
+    const coreX = 250, coreY = 35, coreW = 250, coreH = 160, thick = 36;
 
-    const maxScale = 400; // Ölçekleme için referans maksimum voltaj
-    const midY = canvas.height / 2;
+    // 1. Demir Çekirdek (Demir kaybı arttıkça hafif kırmızımsı ısınma efekti verir)
+    const heat = Math.min(255, Math.floor((data.pfe / 100) * 140));
+    tCtx.fillStyle = `rgb(${100 + heat}, 116, 139)`;
+    tCtx.strokeStyle = '#cbd5e1';
+    tCtx.lineWidth = 2;
 
-    // Giriş Dalgası (V1)
-    ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    for (let x = 0; x < canvas.width; x++) {
-      const amp1 = (v1 / maxScale) * (midY - 15);
-      const y = midY - Math.sin((x * 0.04) + phase) * amp1;
-      if (x === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+    // Dış çerçeve
+    tCtx.beginPath();
+    tCtx.roundRect(coreX, coreY, coreW, coreH, 10);
+    tCtx.fill();
+    tCtx.stroke();
+
+    // İç pencere (boşluk)
+    tCtx.fillStyle = '#0f172a';
+    tCtx.beginPath();
+    tCtx.roundRect(coreX + thick, coreY + thick, coreW - thick * 2, coreH - thick * 2, 6);
+    tCtx.fill();
+    tCtx.stroke();
+
+    // 2. Hareketli Manyetik Akı (Φ) Çizgileri
+    const fluxOffset = (phase * 15) % 30;
+    tCtx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+    tCtx.lineWidth = 2;
+    tCtx.setLineDash([12, 18]);
+    tCtx.lineDashOffset = fluxOffset;
+    tCtx.strokeRect(coreX + thick / 2, coreY + thick / 2, coreW - thick, coreH - thick);
+    tCtx.setLineDash([]);
+
+    // 3. Giriş Kaynağı (AC) ve Bağlantı Telleri
+    tCtx.strokeStyle = '#38bdf8';
+    tCtx.lineWidth = 2.5;
+    tCtx.beginPath();
+    tCtx.moveTo(110, 65);
+    tCtx.lineTo(coreX, 65);
+    tCtx.moveTo(110, 165);
+    tCtx.lineTo(coreX, 165);
+    tCtx.stroke();
+
+    // AC Kaynak Dairesi
+    tCtx.fillStyle = '#1e293b';
+    tCtx.beginPath();
+    tCtx.arc(110, 115, 24, 0, Math.PI * 2);
+    tCtx.fill();
+    tCtx.stroke();
+
+    // Sinüs işareti
+    tCtx.beginPath();
+    tCtx.moveTo(98, 115);
+    tCtx.bezierCurveTo(104, 100, 110, 100, 110, 115);
+    tCtx.bezierCurveTo(110, 130, 116, 130, 122, 115);
+    tCtx.stroke();
+
+    tCtx.fillStyle = '#38bdf8';
+    tCtx.font = 'bold 14px sans-serif';
+    tCtx.fillText(`V₁ = ${data.v1}V`, 75, 160);
+    tCtx.fillText(`N₁ = ${data.n1}`, 175, 28);
+
+    // 4. Birincil Sargılar (N1 sayısına göre dinamik çizim)
+    const turns1 = Math.max(4, Math.round((data.n1 / 1000) * 16));
+    const startY = 55, endY = 175;
+    const step1 = (endY - startY) / turns1;
+    tCtx.strokeStyle = '#d97706'; // Bakır rengi
+    tCtx.lineWidth = 4;
+    for (let i = 0; i < turns1; i++) {
+      const y = startY + i * step1;
+      tCtx.beginPath();
+      tCtx.moveTo(coreX - 6, y);
+      tCtx.lineTo(coreX + thick + 6, y + step1 * 0.4);
+      tCtx.stroke();
     }
-    ctx.stroke();
 
-    // Çıkış Dalgası (V2)
-    ctx.strokeStyle = '#facc15';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    for (let x = 0; x < canvas.width; x++) {
-      const clampedV2 = Math.min(v2, maxScale);
-      const amp2 = (clampedV2 / maxScale) * (midY - 15);
-      const y = midY - Math.sin((x * 0.04) + phase) * amp2;
-      if (x === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-
-    phase -= 0.05;
-    requestAnimationFrame(drawWave);
-  }
-
-  inputs.forEach(id => {
-    document.getElementById(id).addEventListener('input', calculate);
-  });
-
-  drawWave();
-</script>
-
-</body>
-</html>
+    // 5. İkincil Sargılar (N2 sayısına göre dinamik çizim)
+    const turns2 = Math.max(3, Math.round((data.n2 / 1000) * 16));
+    const step2 = (endY - startY) / turns2;
+    const rightLegX = coreX + coreW - thick;
+    for (let i = 0; i < turns2; i++) {
+      const y = startY + i * step2;
+      tCtx.beginPath();
+      tCtx.moveTo(rightLegX - 6, y);
+      tCtx.lineTo(rightLegX + thick + 6, y + step2 * 0.4);
