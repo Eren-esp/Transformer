@@ -1,323 +1,1189 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Transformatör Sanal Laboratuvarı (Görselli)</title>
-  <style>
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background-color: #f1f5f9;
-      color: #1e293b;
-      margin: 0;
-      padding: 20px;
-      display: flex;
-      justify-content: center;
-    }
-    .container {
-      background: #ffffff;
-      max-width: 1050px;
-      width: 100%;
-      padding: 25px;
-      border-radius: 14px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
-    }
-    h1 {
-      text-align: center;
-      color: #1e3a8a;
-      margin-top: 0;
-      margin-bottom: 20px;
-      font-size: 24px;
-    }
-    .top-visual {
-      background: #0f172a;
-      border-radius: 10px;
-      padding: 15px;
-      margin-bottom: 20px;
-      text-align: center;
-    }
-    .top-visual canvas {
-      width: 100%;
-      max-width: 750px;
-      height: 230px;
-      display: block;
-      margin: 0 auto;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 25px;
-    }
-    @media (max-width: 768px) {
-      .grid { grid-template-columns: 1fr; }
-    }
-    .panel {
-      background: #f8fafc;
-      padding: 18px;
-      border-radius: 10px;
-      border: 1px solid #e2e8f0;
-    }
-    .control-group {
-      margin-bottom: 14px;
-    }
-    .control-group label {
-      display: flex;
-      justify-content: space-between;
-      font-weight: 600;
-      margin-bottom: 5px;
-      font-size: 14px;
-    }
-    input[type="range"] {
-      width: 100%;
-      cursor: pointer;
-    }
-    .results-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    .card {
-      background: #fff;
-      padding: 12px;
-      border-radius: 8px;
-      border-left: 4px solid #3b82f6;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.04);
-    }
-    .card.loss { border-left-color: #ef4444; }
-    .card.eff { border-left-color: #10b981; }
-    .card span {
-      display: block;
-      font-size: 12px;
-      color: #64748b;
-    }
-    .card strong {
-      font-size: 18px;
-      color: #0f172a;
-    }
-    #waveCanvas {
-      width: 100%;
-      height: 150px;
-      background: #0f172a;
-      border-radius: 8px;
-      margin-top: 15px;
-    }
-    .legend {
-      display: flex;
-      justify-content: center;
-      gap: 20px;
-      font-size: 13px;
-      margin-top: 8px;
-    }
-    .dot {
-      display: inline-block;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      margin-right: 5px;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transformatör Simülasyonu - İnteraktif Fizik Laboratuvarı</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #090d16;
+            color: #e2e8f0;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Özel Kaydırıcı (Range Slider) Tasarımı */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 999px;
+            background: #1e293b;
+            outline: none;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0f172a;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: #7dd3fc;
+        }
+        input[type="range"].amber-slider::-webkit-slider-thumb {
+            background: #f59e0b;
+            box-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
+        }
+        input[type="range"].rose-slider::-webkit-slider-thumb {
+            background: #f43f5e;
+            box-shadow: 0 0 8px rgba(244, 63, 94, 0.6);
+        }
+        input[type="range"]:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(51, 65, 85, 0.7);
+        }
+    </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
 
-<div class="container">
-  <h1>Transformatör Sanal Laboratuvarı</h1>
+    <!-- Üst Bilgi Çubuğu (Header) -->
+    <header class="border-b border-slate-800 bg-slate-950/90 sticky top-0 z-30">
+        <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">Transformatör Fizik Simülasyonu</h1>
+                        <span id="transformerTypeBadge" class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30">
+                            Alçaltıcı Transformatör (Ns &lt; Np)
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400">Elektromanyetik İndüksiyon, Sarım Oranı, Güç Kayıpları ve Verim Analizi</p>
+                </div>
+            </div>
 
-  <!-- Canlı Transformatör Çekirdek ve Sargı Görseli -->
-  <div class="top-visual">
-    <canvas id="transformerCanvas" width="750" height="230"></canvas>
-  </div>
-  
-  <div class="grid">
-    <!-- Sol Panel: Kontroller -->
-    <div class="panel">
-      <div class="control-group">
-        <label>Giriş Gerilimi (V₁): <span id="v1-val">220 V</span></label>
-        <input type="range" id="v1" min="50" max="400" value="220">
-      </div>
-      <div class="control-group">
-        <label>Birincil Sarım (N₁): <span id="n1-val">500</span></label>
-        <input type="range" id="n1" min="100" max="1000" step="50" value="500">
-      </div>
-      <div class="control-group">
-        <label>İkincil Sarım (N₂): <span id="n2-val">250</span></label>
-        <input type="range" id="n2" min="50" max="1000" step="50" value="250">
-      </div>
-      <div class="control-group">
-        <label>Yük Direnci (R_yük): <span id="rload-val">50 Ω</span></label>
-        <input type="range" id="rload" min="10" max="200" step="5" value="50">
-      </div>
-      <div class="control-group">
-        <label>Demir (Çekirdek) Kaybı (P_Fe): <span id="pfe-val">15 W</span></label>
-        <input type="range" id="pfe" min="0" max="100" step="5" value="15">
-      </div>
-      <div class="control-group">
-        <label>Toplam Sargı Direnci (R_sargı): <span id="rw-val">2.0 Ω</span></label>
-        <input type="range" id="rw" min="0" max="10" step="0.5" value="2.0">
-      </div>
-    </div>
+            <!-- Simülasyon Modu & Oynatma Kontrolleri -->
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- İdeal / Gerçekçi Geçiş Anahtarı -->
+                <div class="bg-slate-900 p-1 rounded-xl border border-slate-800 flex items-center">
+                    <button id="btnIdealMode" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">
+                        İdeal (Kayıpsız)
+                    </button>
+                    <button id="btnRealMode" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm">
+                        Gerçekçi (Kayıplı)
+                    </button>
+                </div>
 
-    <!-- Sağ Panel: Hesaplamalar ve Osiloskop -->
-    <div class="panel">
-      <div class="results-grid">
-        <div class="card">
-          <span>Çıkış Gerilimi (V₂)</span>
-          <strong id="v2-out">0 V</strong>
+                <!-- Hız Kontrolü (Ağır Çekim) -->
+                <button id="btnSlowMo" title="Ders anlatımı için dalga ve akı hareketini yavaşlatır" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 flex items-center gap-1.5 transition-all">
+                    <span id="slowMoIndicator" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span id="slowMoText">Hız: Normal</span>
+                </button>
+
+                <!-- Duraklat / Devam Et -->
+                <button id="btnPlayPause" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow-lg shadow-sky-600/20 flex items-center gap-1.5 transition-all">
+                    <svg id="iconPause" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                    <svg id="iconPlay" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/></svg>
+                    <span id="playPauseText">Duraklat</span>
+                </button>
+
+                <!-- Sıfırla -->
+                <button id="btnReset" class="p-2 rounded-xl text-slate-400 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-700 transition-all" title="Varsayılan Değerlere Dön">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                </button>
+            </div>
         </div>
-        <div class="card">
-          <span>Çıkış Akımı (I₂)</span>
-          <strong id="i2-out">0 A</strong>
+    </header>
+
+    <!-- Ana İçerik Alanı -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- SOL KOLON (7 Sütun): Görsel Simülasyon + Osiloskop + Ders Notları -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+
+            <!-- 1. Ana Transformatör Animasyon Sahnesi -->
+            <div class="glass-panel rounded-2xl p-3 sm:p-4 flex flex-col relative overflow-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></span>
+                        <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider">Canlı Elektromanyetik & Devre Modeli</h2>
+                    </div>
+                    <!-- Gösterge Lejantı -->
+                    <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span> Primer Akım (Ip)</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Sekonder Akım (Is)</span>
+                        <span class="flex items-center gap-1"><span class="w-3 h-1 bg-indigo-400 inline-block rounded"></span> Manyetik Akı (Φ)</span>
+                    </div>
+                </div>
+
+                <!-- Canvas Kapsayıcı -->
+                <div id="simCanvasContainer" class="w-full h-[330px] sm:h-[380px] rounded-xl bg-slate-950/90 border border-slate-800/80 relative overflow-hidden">
+                    <canvas id="transformerCanvas" class="w-full h-full block"></canvas>
+                </div>
+
+                <!-- Alt Hızlı Senaryo Butonları (Ders İçi Hızlı Geçişler) -->
+                <div class="mt-3 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                    <span class="text-xs text-slate-400 font-medium">Hazır Ders Senaryoları:</span>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="applyPreset('stepDown')" class="px-2.5 py-1 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition">220V → 110V Alçaltıcı</button>
+                        <button onclick="applyPreset('stepUp')" class="px-2.5 py-1 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 transition">110V → 330V Yükseltici</button>
+                        <button onclick="applyPreset('highLoss')" class="px-2.5 py-1 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700 transition">Yüksek Kayıp & Isınma</button>
+                        <button onclick="applyPreset('ideal')" class="px-2.5 py-1 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-slate-700 transition">%100 İdeal Sistem</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Gerçek Zamanlı Osiloskop (Vp ve Vs Dalga Formları) -->
+            <div class="glass-panel rounded-2xl p-3 sm:p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                        <h3 class="text-sm font-bold text-slate-200 uppercase tracking-wider">Osiloskop: Alternatif Gerilim Dalgaları V(t)</h3>
+                    </div>
+                    <div class="flex items-center gap-4 text-xs font-mono-tech">
+                        <span class="text-cyan-400 font-semibold">● Vp(t) Primer: <span id="oscVpText">220 V</span></span>
+                        <span class="text-amber-400 font-semibold">● Vs(t) Sekonder: <span id="oscVsText">104.5 V</span></span>
+                    </div>
+                </div>
+                <div id="scopeCanvasContainer" class="w-full h-[170px] rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
+                    <canvas id="oscilloscopeCanvas" class="w-full h-full block"></canvas>
+                </div>
+            </div>
+
+            <!-- 3. Ders Notları & Temel Fizik Formülleri (Açılır/Kapanır) -->
+            <div class="glass-panel rounded-2xl p-4">
+                <button id="toggleNotesBtn" class="w-full flex items-center justify-between text-left">
+                    <div class="flex items-center gap-2">
+                        <span class="p-1.5 rounded-lg bg-indigo-500/20 text-indigo-400">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                        </span>
+                        <span class="text-sm font-bold text-slate-200">Ders Özeti: Transformatör Yasaları, Kayıplar ve Verim</span>
+                    </div>
+                    <span id="notesChevron" class="text-xs text-sky-400 font-semibold">Gizle ▲</span>
+                </button>
+
+                <div id="notesContent" class="mt-3 pt-3 border-t border-slate-800 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-slate-300 leading-relaxed">
+                    <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                        <h4 class="font-bold text-sky-400 mb-1">1. Faraday İndüksiyon Yasası</h4>
+                        <p class="text-slate-400 mb-1.5">Primer bobine uygulanan AC gerilim, demir çekirdekte değişken bir manyetik akı (<span class="font-mono-tech text-slate-200">ΔΦ/Δt</span>) oluşturur:</p>
+                        <div class="bg-slate-950 px-2.5 py-1.5 rounded-lg font-mono-tech text-center text-sky-300 border border-slate-800">
+                            Vp / Vs = Np / Ns
+                        </div>
+                    </div>
+                    <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                        <h4 class="font-bold text-amber-400 mb-1">2. Enerji Korunumu & Verim (η)</h4>
+                        <p class="text-slate-400 mb-1.5">İdeal transformatörde giriş gücü çıkış gücüne eşittir (<span class="font-mono-tech">Pp = Ps</span>). Gerçekte kayıplar verimi düşürür:</p>
+                        <div class="bg-slate-950 px-2.5 py-1.5 rounded-lg font-mono-tech text-center text-amber-300 border border-slate-800">
+                            η = (Ps / Pp) × 100
+                        </div>
+                    </div>
+                    <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                        <h4 class="font-bold text-rose-400 mb-1">3. Başlıca Güç Kayıpları</h4>
+                        <ul class="text-slate-400 space-y-1 list-disc list-inside">
+                            <li><strong class="text-slate-200">Bakır Kaybı (I²R):</strong> Sargı tellerinin direncinden kaynaklı ısınma.</li>
+                            <li><strong class="text-slate-200">Fuko & Histerezis:</strong> Çekirdekte oluşan girdap akımları ve mıknatıslanma gecikmesi (ince dilimli silisli sac ile azaltılır).</li>
+                            <li><strong class="text-slate-200">Akı Kaçağı:</strong> Çekirdek dışına sızan manyetik alan çizgileri.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
         </div>
-        <div class="card">
-          <span>Çıkış Gücü (P_çıkış)</span>
-          <strong id="pout-out">0 W</strong>
+
+        <!-- SAĞ KOLON (5 Sütun): Parametre Kontrolleri + Canlı Ölçüm & Verim Panosu -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+
+            <!-- 1. Canlı Ölçüm ve Verim Göstergesi (Telemetry Dashboard) -->
+            <div class="glass-panel rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider">Canlı Ölçümler & Verim Hesabı</h2>
+                    <span class="text-xs font-mono-tech px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+                        Oran (Np:Ns) = <span id="valRatio" class="text-sky-400 font-bold">2.00 : 1</span>
+                    </span>
+                </div>
+
+                <!-- Verim Çubuğu (Efficiency Meter) -->
+                <div class="bg-slate-950/90 p-3 rounded-xl border border-slate-800 mb-3">
+                    <div class="flex items-end justify-between mb-1.5">
+                        <div>
+                            <span class="text-xs text-slate-400 block">Transformatör Verimi (η = Ps / Pp)</span>
+                            <span id="efficiencyFormulaLive" class="text-[11px] font-mono-tech text-slate-500">η = (546.0 W / 592.4 W) × 100</span>
+                        </div>
+                        <span id="valEfficiency" class="text-2xl font-extrabold font-mono-tech text-emerald-400">%92.2</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden p-0.5">
+                        <div id="efficiencyBar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-200" style="width: 92.2%;"></div>
+                    </div>
+                </div>
+
+                <!-- Primer ve Sekonder Kartları -->
+                <div class="grid grid-cols-2 gap-2.5 mb-3">
+                    <!-- Primer (Giriş) -->
+                    <div class="bg-slate-900/90 p-3 rounded-xl border border-cyan-500/30">
+                        <div class="text-[11px] font-bold text-cyan-400 uppercase mb-1.5 flex items-center justify-between">
+                            <span>Primer (Giriş)</span>
+                            <span>Np = <span id="badgeNp">400</span></span>
+                        </div>
+                        <div class="space-y-1 font-mono-tech text-xs">
+                            <div class="flex justify-between"><span class="text-slate-400">Gerilim (Vp):</span><span id="valVp" class="text-white font-bold">220.0 V</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">Akım (Ip):</span><span id="valIp" class="text-cyan-300 font-bold">2.69 A</span></div>
+                            <div class="flex justify-between pt-1 border-t border-slate-800"><span class="text-slate-400">Güç (Pp):</span><span id="valPp" class="text-white font-bold">592.4 W</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Sekonder (Çıkış) -->
+                    <div class="bg-slate-900/90 p-3 rounded-xl border border-amber-500/30">
+                        <div class="text-[11px] font-bold text-amber-400 uppercase mb-1.5 flex items-center justify-between">
+                            <span>Sekonder (Çıkış)</span>
+                            <span>Ns = <span id="badgeNs">200</span></span>
+                        </div>
+                        <div class="space-y-1 font-mono-tech text-xs">
+                            <div class="flex justify-between"><span class="text-slate-400">Gerilim (Vs):</span><span id="valVs" class="text-white font-bold">104.5 V</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">Akım (Is):</span><span id="valIs" class="text-amber-300 font-bold">5.23 A</span></div>
+                            <div class="flex justify-between pt-1 border-t border-slate-800"><span class="text-slate-400">Güç (Ps):</span><span id="valPs" class="text-white font-bold">546.0 W</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Güç Kayıpları Dağılımı -->
+                <div class="bg-rose-950/20 p-3 rounded-xl border border-rose-500/25">
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                        <span class="font-bold text-rose-300">Toplam Güç Kaybı (Pkayıp = Pp - Ps):</span>
+                        <span id="valTotalLoss" class="font-mono-tech font-bold text-rose-400">46.4 W</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-[11px] font-mono-tech text-slate-400">
+                        <div class="bg-slate-950/60 px-2.5 py-1.5 rounded-lg flex justify-between">
+                            <span>Bakır Kaybı (I²R):</span>
+                            <span id="valCopperLoss" class="text-rose-300 font-semibold">26.4 W</span>
+                        </div>
+                        <div class="bg-slate-950/60 px-2.5 py-1.5 rounded-lg flex justify-between">
+                            <span>Çekirdek Kaybı:</span>
+                            <span id="valCoreLoss" class="text-rose-300 font-semibold">20.0 W</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Sarım Sayısı, Gerilim ve Yük Parametreleri -->
+            <div class="glass-panel rounded-2xl p-4 space-y-3.5">
+                <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider border-b border-slate-800 pb-2">Bobin & Devre Parametreleri</h2>
+
+                <!-- Primer Sarım Sayısı (Np) -->
+                <div>
+                    <div class="flex justify-between text-xs mb-1">
+                        <label for="sliderNp" class="font-semibold text-slate-300">Primer Sarım Sayısı (<span class="text-cyan-400 font-mono-tech">Np</span>)</label>
+                        <span id="dispNp" class="font-mono-tech font-bold text-cyan-400">400 sarım</span>
+                    </div>
+                    <input id="sliderNp" type="range" min="50" max="1000" step="10" value="400" class="w-full">
+                </div>
+
+                <!-- Sekonder Sarım Sayısı (Ns) -->
+                <div>
+                    <div class="flex justify-between text-xs mb-1">
+                        <label for="sliderNs" class="font-semibold text-slate-300">Sekonder Sarım Sayısı (<span class="text-amber-400 font-mono-tech">Ns</span>)</label>
+                        <span id="dispNs" class="font-mono-tech font-bold text-amber-400">200 sarım</span>
+                    </div>
+                    <input id="sliderNs" type="range" min="50" max="1000" step="10" value="200" class="w-full amber-slider">
+                </div>
+
+                <!-- Primer Gerilimi (Vp) -->
+                <div>
+                    <div class="flex justify-between text-xs mb-1">
+                        <label for="sliderVp" class="font-semibold text-slate-300">Primer Giriş Gerilimi (<span class="text-sky-400 font-mono-tech">Vp</span>)</label>
+                        <span id="dispVp" class="font-mono-tech font-bold text-sky-400">220 V (AC)</span>
+                    </div>
+                    <input id="sliderVp" type="range" min="10" max="400" step="5" value="220" class="w-full">
+                </div>
+
+                <!-- Yük Direnci (RL) ve Frekans (f) Yan Yana -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <label for="sliderLoad" class="font-semibold text-slate-300">Yük Direnci (<span class="font-mono-tech text-emerald-400">RL</span>)</label>
+                            <span id="dispLoad" class="font-mono-tech font-bold text-emerald-400">20 Ω</span>
+                        </div>
+                        <input id="sliderLoad" type="range" min="5" max="200" step="5" value="20" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <label for="sliderFreq" class="font-semibold text-slate-300">AC Frekansı (<span class="font-mono-tech text-indigo-400">f</span>)</label>
+                            <span id="dispFreq" class="font-mono-tech font-bold text-indigo-400">50 Hz</span>
+                        </div>
+                        <input id="sliderFreq" type="range" min="10" max="100" step="5" value="50" class="w-full">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Kayıp Parametreleri Paneli (Gerçekçi Modda Aktif) -->
+            <div id="lossControlsPanel" class="glass-panel rounded-2xl p-4 space-y-3 transition-opacity duration-200">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                    <h2 class="text-sm font-bold text-rose-300 uppercase tracking-wider">Kayıp Faktörleri (Gerçekçi Model)</h2>
+                    <span id="lossModeTag" class="text-[11px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-semibold">Aktif</span>
+                </div>
+
+                <!-- Bakır Kaybı / Sargı Direnci Faktörü -->
+                <div>
+                    <div class="flex justify-between text-xs mb-1">
+                        <label for="sliderCopperLoss" class="font-medium text-slate-300">Sargı Direnci / Bakır Kaybı (<span class="font-mono-tech text-rose-400">I²R</span>)</label>
+                        <span id="dispCopperLoss" class="font-mono-tech font-bold text-rose-400">Orta (0.8 Ω)</span>
+                    </div>
+                    <input id="sliderCopperLoss" type="range" min="0" max="3" step="0.1" value="0.8" class="w-full rose-slider">
+                </div>
+
+                <!-- Çekirdek Kaybı (Fuko & Histerezis) -->
+                <div>
+                    <div class="flex justify-between text-xs mb-1">
+                        <label for="sliderCoreLoss" class="font-medium text-slate-300">Çekirdek Kaybı (Fuko & Histerezis)</label>
+                        <span id="dispCoreLoss" class="font-mono-tech font-bold text-rose-400">20 W</span>
+                    </div>
+                    <input id="sliderCoreLoss" type="range" min="0" max="120" step="5" value="20" class="w-full rose-slider">
+                </div>
+
+                <!-- Manyetik Akı Kaçağı -->
+                <div>
+                    <div class="flex justify-between text-xs mb-1">
+                        <label for="sliderFluxLeakage" class="font-medium text-slate-300">Manyetik Akı Kaçağı (Φ kaçağı)</label>
+                        <span id="dispFluxLeakage" class="font-mono-tech font-bold text-rose-400">%5</span>
+                    </div>
+                    <input id="sliderFluxLeakage" type="range" min="0" max="30" step="1" value="5" class="w-full rose-slider">
+                </div>
+            </div>
+
         </div>
-        <div class="card">
-          <span>Giriş Gücü (P_giriş)</span>
-          <strong id="pin-out">0 W</strong>
-        </div>
-        <div class="card loss">
-          <span>Bakır Kaybı (P_Cu)</span>
-          <strong id="pcu-out">0 W</strong>
-        </div>
-        <div class="card eff">
-          <span>Verim (η)</span>
-          <strong id="eff-out">0 %</strong>
-        </div>
-      </div>
+    </main>
 
-      <canvas id="waveCanvas" width="400" height="150"></canvas>
-      <div class="legend">
-        <span><i class="dot" style="background:#38bdf8;"></i>Giriş Dalgası (V₁)</span>
-        <span><i class="dot" style="background:#facc15;"></i>Çıkış Dalgası (V₂)</span>
-      </div>
-    </div>
-  </div>
-</div>
+    <script>
+        /**
+         * TRANSFORMATÖR FİZİK SİMÜLASYONU
+         * Lise ve üniversite giriş düzeyi elektromanyetizma dersleri için geliştirilmiştir.
+         */
 
-<script>
-  const inputs = ['v1', 'n1', 'n2', 'rload', 'pfe', 'rw'];
-  const waveCanvas = document.getElementById('waveCanvas');
-  const wCtx = waveCanvas.getContext('2d');
-  
-  const tfCanvas = document.getElementById('transformerCanvas');
-  const tCtx = tfCanvas.getContext('2d');
-  
-  let phase = 0;
+        // --- 1. UYGULAMA DURUMU (STATE) ---
+        const state = {
+            Vp: 220,            // Primer Etkin Gerilim (Volt)
+            Np: 400,            // Primer Sarım Sayısı
+            Ns: 200,            // Sekonder Sarım Sayısı
+            freq: 50,           // AC Frekansı (Hz)
+            R_load: 20,         // Sekonder Yük Direnci (Ohm)
+            isRealistic: true,  // true: Gerçekçi (Kayıplı), false: İdeal (Kayıpsız)
+            copperFactor: 0.8,  // Sargı direnç katsayısı (Ohm cinsinden eşdeğer direnç)
+            coreLossBase: 20,   // Çekirdek (Fuko + Histerezis) temel kaybı (Watt)
+            fluxLeakage: 5,     // Manyetik akı kaçağı (%)
+            isPlaying: true,    // Animasyon oynatma durumu
+            isSlowMo: false,    // Ağır çekim modu
+            phase: 0,           // Anlık AC faz açısı (radyan)
+            oscHistory: []      // Osiloskop dalga geçmişi
+        };
 
-  function calculate() {
-    const v1 = parseFloat(document.getElementById('v1').value);
-    const n1 = parseFloat(document.getElementById('n1').value);
-    const n2 = parseFloat(document.getElementById('n2').value);
-    const rload = parseFloat(document.getElementById('rload').value);
-    const pfe = parseFloat(document.getElementById('pfe').value);
-    const rw = parseFloat(document.getElementById('rw').value);
+        // Hesaplanan fiziksel büyüklükler
+        const physics = {
+            ratio: 2.0,         // Np / Ns
+            Vs: 0,              // Sekonder Etkin Gerilim (V)
+            Is: 0,              // Sekonder Etkin Akım (A)
+            Ip: 0,              // Primer Etkin Akım (A)
+            Ps: 0,              // Çıkış Gücü (W)
+            Pp: 0,              // Giriş Gücü (W)
+            P_copper: 0,        // Bakır Kaybı (W)
+            P_core: 0,          // Çekirdek Kaybı (W)
+            P_loss: 0,          // Toplam Güç Kaybı (W)
+            efficiency: 100,    // Verim (%)
+            coupling: 1.0       // Manyetik kuplaj katsayısı (k = 1 - kaçak)
+        };
 
-    document.getElementById('v1-val').textContent = v1 + ' V';
-    document.getElementById('n1-val').textContent = n1;
-    document.getElementById('n2-val').textContent = n2;
-    document.getElementById('rload-val').textContent = rload + ' Ω';
-    document.getElementById('pfe-val').textContent = pfe + ' W';
-    document.getElementById('rw-val').textContent = rw.toFixed(1) + ' Ω';
+        // --- 2. DOM ELEMANLARI ---
+        const simCanvas = document.getElementById('transformerCanvas');
+        const simCtx = simCanvas.getContext('2d');
+        const oscCanvas = document.getElementById('oscilloscopeCanvas');
+        const oscCtx = oscCanvas.getContext('2d');
 
-    const v2 = v1 * (n2 / n1);
-    const i2 = v2 / rload;
-    const pout = v2 * i2;
-    const pcu = Math.pow(i2, 2) * rw;
-    const pin = pout + pfe + pcu;
-    const eff = pin > 0 ? (pout / pin) * 100 : 0;
+        // Kontroller
+        const sliderNp = document.getElementById('sliderNp');
+        const sliderNs = document.getElementById('sliderNs');
+        const sliderVp = document.getElementById('sliderVp');
+        const sliderLoad = document.getElementById('sliderLoad');
+        const sliderFreq = document.getElementById('sliderFreq');
+        const sliderCopperLoss = document.getElementById('sliderCopperLoss');
+        const sliderCoreLoss = document.getElementById('sliderCoreLoss');
+        const sliderFluxLeakage = document.getElementById('sliderFluxLeakage');
 
-    document.getElementById('v2-out').textContent = v2.toFixed(1) + ' V';
-    document.getElementById('i2-out').textContent = i2.toFixed(2) + ' A';
-    document.getElementById('pout-out').textContent = pout.toFixed(1) + ' W';
-    document.getElementById('pin-out').textContent = pin.toFixed(1) + ' W';
-    document.getElementById('pcu-out').textContent = pcu.toFixed(1) + ' W';
-    document.getElementById('eff-out').textContent = eff.toFixed(1) + ' %';
+        // Butonlar
+        const btnIdealMode = document.getElementById('btnIdealMode');
+        const btnRealMode = document.getElementById('btnRealMode');
+        const btnSlowMo = document.getElementById('btnSlowMo');
+        const btnPlayPause = document.getElementById('btnPlayPause');
+        const btnReset = document.getElementById('btnReset');
+        const toggleNotesBtn = document.getElementById('toggleNotesBtn');
 
-    return { v1, v2, n1, n2, rload, pfe };
-  }
+        // --- 3. FİZİK HESAPLAMA MOTORU ---
+        function calculatePhysics() {
+            const { Vp, Np, Ns, freq, R_load, isRealistic, copperFactor, coreLossBase, fluxLeakage } = state;
 
-  function drawTransformer(data) {
-    tCtx.clearRect(0, 0, tfCanvas.width, tfCanvas.height);
+            physics.ratio = Np / Ns;
 
-    const coreX = 250, coreY = 35, coreW = 250, coreH = 160, thick = 36;
+            if (!isRealistic) {
+                // İDEAL TRANSFORMATÖR MODELİ (%100 Verim, Kayıp = 0)
+                physics.coupling = 1.0;
+                physics.Vs = Vp * (Ns / Np);
+                physics.Is = physics.Vs / R_load;
+                physics.Ps = physics.Vs * physics.Is;
+                physics.P_copper = 0;
+                physics.P_core = 0;
+                physics.P_loss = 0;
+                physics.Pp = physics.Ps;
+                physics.Ip = Vp > 0 ? physics.Pp / Vp : 0;
+                physics.efficiency = 100.0;
+            } else {
+                // GERÇEKÇİ TRANSFORMATÖR MODELİ
+                // 1. Manyetik akı kaçağı nedeniyle indüklenen sekonder gerilimde düşüş
+                physics.coupling = 1 - (fluxLeakage / 100);
+                const Vs_induced = Vp * (Ns / Np) * physics.coupling;
 
-    // 1. Demir Çekirdek (Demir kaybı arttıkça hafif kırmızımsı ısınma efekti verir)
-    const heat = Math.min(255, Math.floor((data.pfe / 100) * 140));
-    tCtx.fillStyle = `rgb(${100 + heat}, 116, 139)`;
-    tCtx.strokeStyle = '#cbd5e1';
-    tCtx.lineWidth = 2;
+                // 2. Sekonder sargı iç direnci (sarım sayısı ile orantılı)
+                const Rs_coil = copperFactor * (Ns / 400) * 0.5;
+                const Rp_coil = copperFactor * (Np / 400) * 0.5;
 
-    // Dış çerçeve
-    tCtx.beginPath();
-    tCtx.roundRect(coreX, coreY, coreW, coreH, 10);
-    tCtx.fill();
-    tCtx.stroke();
+                // Sekonder akımı ve uç gerilimi
+                physics.Is = Vs_induced / (R_load + Rs_coil);
+                physics.Vs = physics.Is * R_load;
+                physics.Ps = physics.Vs * physics.Is;
 
-    // İç pencere (boşluk)
-    tCtx.fillStyle = '#0f172a';
-    tCtx.beginPath();
-    tCtx.roundRect(coreX + thick, coreY + thick, coreW - thick * 2, coreH - thick * 2, 6);
-    tCtx.fill();
-    tCtx.stroke();
+                // 3. Çekirdek kaybı (Frekans ve gerilim artışıyla bir miktar artar)
+                const freqFactor = 0.7 + 0.3 * (freq / 50);
+                const voltFactor = 0.6 + 0.4 * (Vp / 220);
+                physics.P_core = coreLossBase * freqFactor * voltFactor;
 
-    // 2. Hareketli Manyetik Akı (Φ) Çizgileri
-    const fluxOffset = (phase * 15) % 30;
-    tCtx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
-    tCtx.lineWidth = 2;
-    tCtx.setLineDash([12, 18]);
-    tCtx.lineDashOffset = fluxOffset;
-    tCtx.strokeRect(coreX + thick / 2, coreY + thick / 2, coreW - thick, coreH - thick);
-    tCtx.setLineDash([]);
+                // 4. Yaklaşık primer akımı ve toplam bakır kaybı (Ip^2 * Rp + Is^2 * Rs)
+                const Ip_ideal_ref = (Vs_induced * physics.Is) / Vp;
+                const P_copper_est = (Ip_ideal_ref * Ip_ideal_ref * Rp_coil) + (physics.Is * physics.Is * Rs_coil);
 
-    // 3. Giriş Kaynağı (AC) ve Bağlantı Telleri
-    tCtx.strokeStyle = '#38bdf8';
-    tCtx.lineWidth = 2.5;
-    tCtx.beginPath();
-    tCtx.moveTo(110, 65);
-    tCtx.lineTo(coreX, 65);
-    tCtx.moveTo(110, 165);
-    tCtx.lineTo(coreX, 165);
-    tCtx.stroke();
+                physics.P_copper = P_copper_est;
+                physics.P_loss = physics.P_copper + physics.P_core;
+                physics.Pp = physics.Ps + physics.P_loss;
+                physics.Ip = Vp > 0 ? physics.Pp / Vp : 0;
 
-    // AC Kaynak Dairesi
-    tCtx.fillStyle = '#1e293b';
-    tCtx.beginPath();
-    tCtx.arc(110, 115, 24, 0, Math.PI * 2);
-    tCtx.fill();
-    tCtx.stroke();
+                // 5. Verim (%)
+                physics.efficiency = physics.Pp > 0.001 ? Math.min(100, Math.max(0, (physics.Ps / physics.Pp) * 100)) : 0;
+            }
 
-    // Sinüs işareti
-    tCtx.beginPath();
-    tCtx.moveTo(98, 115);
-    tCtx.bezierCurveTo(104, 100, 110, 100, 110, 115);
-    tCtx.bezierCurveTo(110, 130, 116, 130, 122, 115);
-    tCtx.stroke();
+            updateUI();
+        }
 
-    tCtx.fillStyle = '#38bdf8';
-    tCtx.font = 'bold 14px sans-serif';
-    tCtx.fillText(`V₁ = ${data.v1}V`, 75, 160);
-    tCtx.fillText(`N₁ = ${data.n1}`, 175, 28);
+        // --- 4. ARAYÜZ (UI) GÜNCELLEME ---
+        function updateUI() {
+            // Slider etiketleri
+            document.getElementById('dispNp').textContent = `${state.Np} sarım`;
+            document.getElementById('dispNs').textContent = `${state.Ns} sarım`;
+            document.getElementById('dispVp').textContent = `${state.Vp} V (AC)`;
+            document.getElementById('dispLoad').textContent = `${state.R_load} Ω`;
+            document.getElementById('dispFreq').textContent = `${state.freq} Hz`;
 
-    // 4. Birincil Sargılar (N1 sayısına göre dinamik çizim)
-    const turns1 = Math.max(4, Math.round((data.n1 / 1000) * 16));
-    const startY = 55, endY = 175;
-    const step1 = (endY - startY) / turns1;
-    tCtx.strokeStyle = '#d97706'; // Bakır rengi
-    tCtx.lineWidth = 4;
-    for (let i = 0; i < turns1; i++) {
-      const y = startY + i * step1;
-      tCtx.beginPath();
-      tCtx.moveTo(coreX - 6, y);
-      tCtx.lineTo(coreX + thick + 6, y + step1 * 0.4);
-      tCtx.stroke();
-    }
+            document.getElementById('dispCopperLoss').textContent = `${state.copperFactor.toFixed(1)} Ω`;
+            document.getElementById('dispCoreLoss').textContent = `${state.coreLossBase} W`;
+            document.getElementById('dispFluxLeakage').textContent = `%${state.fluxLeakage}`;
 
-    // 5. İkincil Sargılar (N2 sayısına göre dinamik çizim)
-    const turns2 = Math.max(3, Math.round((data.n2 / 1000) * 16));
-    const step2 = (endY - startY) / turns2;
-    const rightLegX = coreX + coreW - thick;
-    for (let i = 0; i < turns2; i++) {
-      const y = startY + i * step2;
-      tCtx.beginPath();
-      tCtx.moveTo(rightLegX - 6, y);
-      tCtx.lineTo(rightLegX + thick + 6, y + step2 * 0.4);
+            // Transformatör Tipi Rozeti (Yükseltici / Alçaltıcı / İzolasyon)
+            const typeBadge = document.getElementById('transformerTypeBadge');
+            if (state.Ns > state.Np) {
+                typeBadge.textContent = 'Yükseltici Transformatör (Ns > Np)';
+                typeBadge.className = 'px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+            } else if (state.Ns < state.Np) {
+                typeBadge.textContent = 'Alçaltıcı Transformatör (Ns < Np)';
+                typeBadge.className = 'px-2.5 py-0.5 text-xs font-semibold rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30';
+            } else {
+                typeBadge.textContent = 'İzolasyon Transformatörü (Ns = Np)';
+                typeBadge.className = 'px-2.5 py-0.5 text-xs font-semibold rounded-full bg-indigo-500/15 text-indigo-400 border border-indigo-500/30';
+            }
+
+            // Telemetri değerleri
+            document.getElementById('valRatio').textContent = `${physics.ratio.toFixed(2)} : 1`;
+            document.getElementById('badgeNp').textContent = state.Np;
+            document.getElementById('badgeNs').textContent = state.Ns;
+
+            document.getElementById('valVp').textContent = `${state.Vp.toFixed(1)} V`;
+            document.getElementById('valIp').textContent = `${physics.Ip.toFixed(2)} A`;
+            document.getElementById('valPp').textContent = `${physics.Pp.toFixed(1)} W`;
+
+            document.getElementById('valVs').textContent = `${physics.Vs.toFixed(1)} V`;
+            document.getElementById('valIs').textContent = `${physics.Is.toFixed(2)} A`;
+            document.getElementById('valPs').textContent = `${physics.Ps.toFixed(1)} W`;
+
+            document.getElementById('oscVpText').textContent = `${state.Vp.toFixed(0)} V`;
+            document.getElementById('oscVsText').textContent = `${physics.Vs.toFixed(1)} V`;
+
+            // Kayıplar
+            document.getElementById('valTotalLoss').textContent = `${physics.P_loss.toFixed(1)} W`;
+            document.getElementById('valCopperLoss').textContent = `${physics.P_copper.toFixed(1)} W`;
+            document.getElementById('valCoreLoss').textContent = `${physics.P_core.toFixed(1)} W`;
+
+            // Verim Göstergesi
+            const effVal = document.getElementById('valEfficiency');
+            const effBar = document.getElementById('efficiencyBar');
+            effVal.textContent = `%${physics.efficiency.toFixed(1)}`;
+            effBar.style.width = `${physics.efficiency}%`;
+            document.getElementById('efficiencyFormulaLive').textContent =
+                `η = (${physics.Ps.toFixed(1)} W / ${physics.Pp.toFixed(1)} W) × 100`;
+
+            if (physics.efficiency >= 90) {
+                effVal.className = 'text-2xl font-extrabold font-mono-tech text-emerald-400';
+                effBar.className = 'h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-200';
+            } else if (physics.efficiency >= 75) {
+                effVal.className = 'text-2xl font-extrabold font-mono-tech text-amber-400';
+                effBar.className = 'h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 transition-all duration-200';
+            } else {
+                effVal.className = 'text-2xl font-extrabold font-mono-tech text-rose-400';
+                effBar.className = 'h-full rounded-full bg-gradient-to-r from-rose-600 to-orange-500 transition-all duration-200';
+            }
+        }
+
+        // --- 5. CANVAS BOYUTLANDIRMA (RESPONSIVE) ---
+        function resizeCanvases() {
+            const dpr = window.devicePixelRatio || 1;
+
+            const simRect = document.getElementById('simCanvasContainer').getBoundingClientRect();
+            simCanvas.width = simRect.width * dpr;
+            simCanvas.height = simRect.height * dpr;
+            simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const oscRect = document.getElementById('scopeCanvasContainer').getBoundingClientRect();
+            oscCanvas.width = oscRect.width * dpr;
+            oscCanvas.height = oscRect.height * dpr;
+            oscCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvases);
+
+        // --- 6. ANA TRANSFORMATÖR CANVAS ÇİZİMİ ---
+        function drawTransformerScene() {
+            const w = simCanvas.width / (window.devicePixelRatio || 1);
+            const h = simCanvas.height / (window.devicePixelRatio || 1);
+
+            simCtx.clearRect(0, 0, w, h);
+
+            // Arka plan ızgarası (Laboratuvar blueprint dokusu)
+            simCtx.strokeStyle = 'rgba(30, 41, 59, 0.45)';
+            simCtx.lineWidth = 1;
+            const gridStep = 24;
+            for (let x = 0; x < w; x += gridStep) {
+                simCtx.beginPath();
+                simCtx.moveTo(x, 0);
+                simCtx.lineTo(x, h);
+                simCtx.stroke();
+            }
+            for (let y = 0; y < h; y += gridStep) {
+                simCtx.beginPath();
+                simCtx.moveTo(0, y);
+                simCtx.lineTo(w, y);
+                simCtx.stroke();
+            }
+
+            // Orantılı koordinatlar
+            const cx = w * 0.5;
+            const cy = h * 0.5;
+
+            // Demir Çekirdek Boyutları
+            const coreW = Math.min(w * 0.36, 260);
+            const coreH = Math.min(h * 0.68, 240);
+            const limbThickness = Math.max(28, coreW * 0.18);
+
+            const coreLeft = cx - coreW / 2;
+            const coreTop = cy - coreH / 2;
+            const coreRight = cx + coreW / 2;
+            const coreBottom = cy + coreH / 2;
+
+            // Anlık sinüs değerleri
+            const sinVal = Math.sin(state.phase);       // Gerilim / Akım fazı
+            const fluxSin = -Math.cos(state.phase);     // Manyetik akı gerilimden 90° geridedir (Faraday yasası)
+            const fluxIntensity = Math.min(1, (state.Vp / 300) * Math.abs(fluxSin));
+
+            // 1. Çekirdek Isınma (Fuko & Histerezis Kaybı) Parlaması
+            if (state.isRealistic && physics.P_core > 5) {
+                const heatRatio = Math.min(1, physics.P_core / 120);
+                simCtx.save();
+                simCtx.shadowColor = `rgba(244, 63, 94, ${0.25 + heatRatio * 0.55})`;
+                simCtx.shadowBlur = 18 + heatRatio * 22;
+                simCtx.fillStyle = `rgba(244, 63, 94, ${heatRatio * 0.18})`;
+                simCtx.fillRect(coreLeft - 4, coreTop - 4, coreW + 8, coreH + 8);
+                simCtx.restore();
+            }
+
+            // 2. Yumuşak Demir Çekirdek (Lamine Silisli Sac Görünümü)
+            drawIronCore(simCtx, coreLeft, coreTop, coreW, coreH, limbThickness);
+
+            // 3. Manyetik Akı Çizgileri ve Hareketli Akı Okları (Φ)
+            drawMagneticFlux(simCtx, coreLeft, coreTop, coreW, coreH, limbThickness, fluxSin, fluxIntensity);
+
+            // 4. Primer Devre Kabloları & AC Güç Kaynağı (Sol Taraf)
+            const srcX = Math.max(46, coreLeft - Math.min(w * 0.22, 155));
+            const coilTopY = coreTop + limbThickness + 14;
+            const coilBotY = coreBottom - limbThickness - 14;
+
+            drawPrimaryCircuit(simCtx, srcX, coreLeft, coilTopY, coilBotY, cy, sinVal);
+
+            // 5. Sekonder Devre Kabloları & Yük / Lamba (Sağ Taraf)
+            const loadX = Math.min(w - 46, coreRight + Math.min(w * 0.22, 155));
+            drawSecondaryCircuit(simCtx, coreRight, loadX, coilTopY, coilBotY, cy, sinVal);
+
+            // 6. Bakır Bobin Sarımları (Np ve Ns değerine göre dinamik sayıda sarım çizimi!)
+            // Görsel netlik için 50-1000 sarım aralığını 6 ile 26 görsel sarım halkasına eşliyoruz
+            const visualTurnsP = Math.round(6 + ((state.Np - 50) / 950) * 20);
+            const visualTurnsS = Math.round(6 + ((state.Ns - 50) / 950) * 20);
+
+            drawCopperCoil(simCtx, coreLeft + limbThickness / 2, coilTopY, coilBotY, limbThickness + 14, visualTurnsP, '#0ea5e9', '#38bdf8', 'Primer (Np)', state.Np);
+            drawCopperCoil(simCtx, coreRight - limbThickness / 2, coilTopY, coilBotY, limbThickness + 14, visualTurnsS, '#d97706', '#fbbf24', 'Sekonder (Ns)', state.Ns);
+        }
+
+        // Lamine Demir Çekirdek Çizimi
+        function drawIronCore(ctx, x, y, w, h, thick) {
+            ctx.save();
+
+            // Dış çerçeve metalik gradyan
+            const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+            grad.addColorStop(0, '#475569');
+            grad.addColorStop(0.5, '#64748b');
+            grad.addColorStop(1, '#334155');
+
+            // Dış dikdörtgen ve iç pencere (Even-Odd fill rule)
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, 10);
+            ctx.roundRect(x + thick, y + thick, w - 2 * thick, h - 2 * thick, 4);
+            ctx.fillStyle = grad;
+            ctx.fill('evenodd');
+
+            // Kenar vurgusu
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, 10);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.roundRect(x + thick, y + thick, w - 2 * thick, h - 2 * thick, 4);
+            ctx.stroke();
+
+            // Lamine sac tabakası çizgileri (Fuko akımlarını azaltan ince dilimler)
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+            ctx.lineWidth = 1;
+            for (let offset = 6; offset < thick - 4; offset += 6) {
+                ctx.beginPath();
+                ctx.roundRect(x + offset, y + offset, w - 2 * offset, h - 2 * offset, 6);
+                ctx.stroke();
+            }
+
+            // Üst boyunduruk etiketi
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '600 11px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Lamine Demir Çekirdek', x + w / 2, y - 8);
+
+            ctx.restore();
+        }
+
+        // Manyetik Akı (Φ) ve Akı Kaçağı Çizimi
+        function drawMagneticFlux(ctx, x, y, w, h, thick, fluxSin, intensity) {
+            const loopX = x + thick / 2;
+            const loopY = y + thick / 2;
+            const loopW = w - thick;
+            const loopH = h - thick;
+
+            ctx.save();
+
+            // Çekirdek içi akı halkası
+            const alpha = 0.25 + intensity * 0.75;
+            ctx.strokeStyle = `rgba(129, 140, 248, ${alpha})`;
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([10, 8]);
+            // Faz açısına göre akı çizgilerinin hareketi
+            ctx.lineDashOffset = -state.phase * 14;
+
+            ctx.beginPath();
+            ctx.roundRect(loopX, loopY, loopW, loopH, 6);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Akı yönü okları (Üst ve alt kolda)
+            const dir = fluxSin >= 0 ? 1 : -1;
+            if (Math.abs(fluxSin) > 0.12) {
+                drawArrowHead(ctx, x + w / 2, loopY, dir > 0 ? 0 : Math.PI, `rgba(165, 180, 252, ${alpha})`);
+                drawArrowHead(ctx, x + w / 2, loopY + loopH, dir > 0 ? Math.PI : 0, `rgba(165, 180, 252, ${alpha})`);
+            }
+
+            // Gerçekçi modda Manyetik Akı Kaçağı halkaları (Çekirdek dışına taşan alan çizgileri)
+            if (state.isRealistic && state.fluxLeakage > 0) {
+                const leakAlpha = (state.fluxLeakage / 30) * 0.55 * Math.abs(fluxSin);
+                ctx.strokeStyle = `rgba(244, 63, 94, ${leakAlpha})`;
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([4, 5]);
+                ctx.lineDashOffset = state.phase * 10;
+
+                // Sol bobin etrafında dışa sızan akı
+                ctx.beginPath();
+                ctx.ellipse(x + thick * 0.3, y + h / 2, thick * 1.3, h * 0.44, 0, Math.PI * 0.65, Math.PI * 1.35);
+                ctx.stroke();
+
+                // Sağ bobin etrafında dışa sızan akı
+                ctx.beginPath();
+                ctx.ellipse(x + w - thick * 0.3, y + h / 2, thick * 1.3, h * 0.44, 0, -Math.PI * 0.35, Math.PI * 0.35);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            // Merkezde Φ (Phi) sembolü
+            ctx.fillStyle = `rgba(165, 180, 252, ${0.5 + intensity * 0.5})`;
+            ctx.font = '700 13px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('Φ (Manyetik Akı)', x + w / 2, y + h / 2 + 4);
+
+            ctx.restore();
+        }
+
+        // Ok ucu yardımcı fonksiyonu
+        function drawArrowHead(ctx, x, y, angle, color) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(6, 0);
+            ctx.lineTo(-5, -4.5);
+            ctx.lineTo(-5, 4.5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // Bakır Bobin Sarımlarının Çizimi
+        function drawCopperCoil(ctx, centerX, topY, botY, coilWidth, turns, darkColor, lightColor, label, actualTurns) {
+            const coilHeight = botY - topY;
+            const stepY = coilHeight / turns;
+            const halfW = coilWidth / 2;
+
+            ctx.save();
+
+            for (let i = 0; i < turns; i++) {
+                const y = topY + i * stepY + stepY / 2;
+
+                // Bakır tel gradyanı
+                const wireGrad = ctx.createLinearGradient(centerX - halfW, y, centerX + halfW, y);
+                wireGrad.addColorStop(0, '#9a3412');
+                wireGrad.addColorStop(0.35, '#ea580c');
+                wireGrad.addColorStop(0.55, '#fdba74');
+                wireGrad.addColorStop(1, '#7c2d12');
+
+                ctx.strokeStyle = wireGrad;
+                ctx.lineWidth = Math.max(2.5, Math.min(6, stepY * 0.62));
+                ctx.lineCap = 'round';
+
+                // Hafif eğimli ön sarım görünümü
+                ctx.beginPath();
+                ctx.moveTo(centerX - halfW, y - stepY * 0.18);
+                ctx.lineTo(centerX + halfW, y + stepY * 0.18);
+                ctx.stroke();
+            }
+
+            // Bobin altı sarım sayısı etiketi
+            ctx.fillStyle = lightColor;
+            ctx.font = '700 11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${label}: ${actualTurns}`, centerX, botY + 28);
+
+            ctx.restore();
+        }
+
+        // Primer Devre ve AC Güç Kaynağı Çizimi
+        function drawPrimaryCircuit(ctx, srcX, coreLeft, topY, botY, cy, sinVal) {
+            ctx.save();
+
+            // İletken teller
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(coreLeft, topY);
+            ctx.lineTo(srcX, topY);
+            ctx.lineTo(srcX, cy - 22);
+            ctx.moveTo(srcX, cy + 22);
+            ctx.lineTo(srcX, botY);
+            ctx.lineTo(coreLeft, botY);
+            ctx.stroke();
+
+            // AC Kaynak Dairesi
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(srcX, cy, 22, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // AC Sinüs Simgesi (~)
+            ctx.strokeStyle = '#7dd3fc';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let dx = -10; dx <= 10; dx++) {
+                const sy = cy - Math.sin((dx / 10) * Math.PI) * 6;
+                if (dx === -10) ctx.moveTo(srcX + dx, sy);
+                else ctx.lineTo(srcX + dx, sy);
+            }
+            ctx.stroke();
+
+            // Etiket
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = '700 11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(`AC ${state.Vp}V`, srcX, cy - 30);
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '500 10px Inter, sans-serif';
+            ctx.fillText(`Ip = ${physics.Ip.toFixed(2)}A`, srcX, cy + 36);
+
+            // Hareketli Elektron / Akım Parçacıkları
+            drawCurrentParticles(ctx, [
+                { x: coreLeft, y: topY },
+                { x: srcX, y: topY },
+                { x: srcX, y: botY },
+                { x: coreLeft, y: botY }
+            ], sinVal, physics.Ip, '#22d3ee');
+
+            ctx.restore();
+        }
+
+        // Sekonder Devre ve Dinamik Parlaklıklı Yük Lambası Çizimi
+        function drawSecondaryCircuit(ctx, coreRight, loadX, topY, botY, cy, sinVal) {
+            ctx.save();
+
+            // İletken teller
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(coreRight, topY);
+            ctx.lineTo(loadX, topY);
+            ctx.lineTo(loadX, cy - 22);
+            ctx.moveTo(loadX, cy + 22);
+            ctx.lineTo(loadX, botY);
+            ctx.lineTo(coreRight, botY);
+            ctx.stroke();
+
+            // Yük Lambası Parlaklığı (Çıkış gücü Ps'ye bağlı)
+            const brightness = Math.min(1, physics.Ps / 800);
+            const instantaneousGlow = brightness * (0.4 + 0.6 * Math.abs(sinVal));
+
+            if (instantaneousGlow > 0.02) {
+                const glowGrad = ctx.createRadialGradient(loadX, cy, 4, loadX, cy, 44);
+                glowGrad.addColorStop(0, `rgba(253, 224, 71, ${0.85 * instantaneousGlow})`);
+                glowGrad.addColorStop(0.5, `rgba(245, 158, 11, ${0.35 * instantaneousGlow})`);
+                glowGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+                ctx.fillStyle = glowGrad;
+                ctx.beginPath();
+                ctx.arc(loadX, cy, 44, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Lamba Ampul Gövdesi
+            ctx.fillStyle = instantaneousGlow > 0.15 ? `rgba(254, 240, 138, ${0.3 + 0.7 * instantaneousGlow})` : '#1e293b';
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(loadX, cy, 20, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Lamba içi filaman / direnç sembolü
+            ctx.strokeStyle = instantaneousGlow > 0.2 ? '#ffffff' : '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(loadX - 7, cy + 8);
+            ctx.lineTo(loadX - 4, cy - 4);
+            ctx.lineTo(loadX, cy + 3);
+            ctx.lineTo(loadX + 4, cy - 4);
+            ctx.lineTo(loadX + 7, cy + 8);
+            ctx.stroke();
+
+            // Yük Etiketleri
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = '700 11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(`Yük (${state.R_load}Ω)`, loadX, cy - 30);
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '500 10px Inter, sans-serif';
+            ctx.fillText(`${physics.Vs.toFixed(1)}V | ${physics.Ps.toFixed(0)}W`, loadX, cy + 36);
+
+            // Sekonder Akım Parçacıkları
+            drawCurrentParticles(ctx, [
+                { x: coreRight, y: topY },
+                { x: loadX, y: topY },
+                { x: loadX, y: botY },
+                { x: coreRight, y: botY }
+            ], -sinVal, physics.Is, '#fbbf24');
+
+            ctx.restore();
+        }
+
+        // Devre telleri üzerinde hareket eden akım parçacıkları
+        function drawCurrentParticles(ctx, points, dirSin, currentAmp, color) {
+            if (currentAmp < 0.05) return;
+
+            // Yol segmentlerini hesapla
+            let totalLen = 0;
+            const segs = [];
+            for (let i = 0; i < points.length - 1; i++) {
+                const dx = points[i + 1].x - points[i].x;
+                const dy = points[i + 1].y - points[i].y;
+                const len = Math.hypot(dx, dy);
+                segs.push({ p1: points[i], p2: points[i + 1], len, start: totalLen });
+                totalLen += len;
+            }
+
+            const particleCount = 10;
+            const radius = Math.min(4.5, 2.2 + currentAmp * 0.22);
+            // AC akımın ileri-geri salınım konumu
+            const oscillation = -Math.cos(state.phase) * 28 * Math.min(2.2, 0.5 + currentAmp * 0.15);
+
+            ctx.fillStyle = color;
+            for (let i = 0; i < particleCount; i++) {
+                let dist = ((i / particleCount) * totalLen + oscillation) % totalLen;
+                if (dist < 0) dist += totalLen;
+
+                for (const seg of segs) {
+                    if (dist >= seg.start && dist <= seg.start + seg.len) {
+                        const t = (dist - seg.start) / seg.len;
+                        const px = seg.p1.x + (seg.p2.x - seg.p1.x) * t;
+                        const py = seg.p1.y + (seg.p2.y - seg.p1.y) * t;
+
+                        ctx.beginPath();
+                        ctx.arc(px, py, radius, 0, Math.PI * 2);
+                        ctx.fill();
+                        break;
+                    }
+                }
+            }
+        }
+
+        // --- 7. OSİLOSKOP DALGA FORMU ÇİZİMİ ---
+        function drawOscilloscope() {
+            const w = oscCanvas.width / (window.devicePixelRatio || 1);
+            const h = oscCanvas.height / (window.devicePixelRatio || 1);
+
+            oscCtx.clearRect(0, 0, w, h);
+
+            // Izgara çizgileri
+            oscCtx.strokeStyle = 'rgba(30, 41, 59, 0.7)';
+            oscCtx.lineWidth = 1;
+            const cols = 12;
+            const rows = 4;
+            for (let i = 1; i < cols; i++) {
+                oscCtx.beginPath();
+                oscCtx.moveTo((w / cols) * i, 0);
+                oscCtx.lineTo((w / cols) * i, h);
+                oscCtx.stroke();
+            }
+            for (let j = 1; j < rows; j++) {
+                oscCtx.beginPath();
+                oscCtx.moveTo(0, (h / rows) * j);
+                oscCtx.lineTo(w, (h / rows) * j);
+                oscCtx.stroke();
+            }
+
+            // Sıfır (0V) Eksen Çizgisi
+            const midY = h / 2;
+            oscCtx.strokeStyle = 'rgba(100, 116, 139, 0.6)';
+            oscCtx.lineWidth = 1.5;
+            oscCtx.beginPath();
+            oscCtx.moveTo(0, midY);
+            oscCtx.lineTo(w, midY);
+            oscCtx.stroke();
+
+            // Dinamik ölçekleme (Yüksek gerilimlerde taşmayı önler)
+            const maxPeak = Math.max(400, state.Vp * 1.15, physics.Vs * 1.15);
+            const yScale = (h * 0.42) / maxPeak;
+
+            // Görsel dalga boyu frekansa bağlı
+            const spatialFreq = 0.022 * (state.freq / 50);
+
+            // Primer Gerilim Dalgası Vp(t) - Camgöbeği (Cyan)
+            oscCtx.strokeStyle = '#22d3ee';
+            oscCtx.lineWidth = 2.5;
+            oscCtx.beginPath();
+            for (let x = 0; x <= w; x += 2) {
+                const angle = state.phase - (w - x) * spatialFreq;
+                const y = midY - Math.sin(angle) * state.Vp * yScale;
+                if (x === 0) oscCtx.moveTo(x, y);
+                else oscCtx.lineTo(x, y);
+            }
+            oscCtx.stroke();
+
+            // Sekonder Gerilim Dalgası Vs(t) - Kehribar (Amber)
+            oscCtx.strokeStyle = '#fbbf24';
+            oscCtx.lineWidth = 2.5;
+            oscCtx.beginPath();
+            for (let x = 0; x <= w; x += 2) {
+                const angle = state.phase - (w - x) * spatialFreq;
+                const y = midY - Math.sin(angle) * physics.Vs * yScale;
+                if (x === 0) oscCtx.moveTo(x, y);
+                else oscCtx.lineTo(x, y);
+            }
+            oscCtx.stroke();
+
+            // Eksen Etiketleri
+            oscCtx.fillStyle = '#64748b';
+            oscCtx.font = '600 10px "JetBrains Mono", monospace';
+            oscCtx.fillText(`+${Math.round(maxPeak)}V`, 8, 14);
+            oscCtx.fillText('0V', 8, midY - 4);
+            oscCtx.fillText(`-${Math.round(maxPeak)}V`, 8, h - 6);
+        }
+
+        // --- 8. ANİMASYON DÖNGÜSÜ ---
+        let lastTimestamp = 0;
+        function animateLoop(timestamp) {
+            if (!lastTimestamp) lastTimestamp = timestamp;
+            const dt = (timestamp - lastTimestamp) / 1000;
+            lastTimestamp = timestamp;
+
+            if (state.isPlaying) {
+                // Görsel açısal hız (Frekans ile orantılı, gözle takip edilebilir hızda)
+                const speedMultiplier = state.isSlowMo ? 0.25 : 1.0;
+                const angularSpeed = (state.freq / 50) * 4.2 * speedMultiplier;
+                state.phase += angularSpeed * dt;
+            }
+
+            drawTransformerScene();
+            drawOscilloscope();
+
+            requestAnimationFrame(animateLoop);
+        }
+
+        // --- 9. OLAY DİNLEYİCİLERİ VE SENARYOLAR ---
+        function bindControls() {
+            sliderNp.addEventListener('input', (e) => { state.Np = parseInt(e.target.value, 10); calculatePhysics(); });
+            sliderNs.addEventListener('input', (e) => { state.Ns = parseInt(e.target.value, 10); calculatePhysics(); });
+            sliderVp.addEventListener('input', (e) => { state.Vp = parseInt(e.target.value, 10); calculatePhysics(); });
+            sliderLoad.addEventListener('input', (e) => { state.R_load = parseInt(e.target.value, 10); calculatePhysics(); });
+            sliderFreq.addEventListener('input', (e) => { state.freq = parseInt(e.target.value, 10); calculatePhysics(); });
+
+            sliderCopperLoss.addEventListener('input', (e) => { state.copperFactor = parseFloat(e.target.value); calculatePhysics(); });
+            sliderCoreLoss.addEventListener('input', (e) => { state.coreLossBase = parseInt(e.target.value, 10); calculatePhysics(); });
+            sliderFluxLeakage.addEventListener('input', (e) => { state.fluxLeakage = parseInt(e.target.value, 10); calculatePhysics(); });
+
+            // İdeal / Gerçekçi Mod Değişimi
+            btnIdealMode.addEventListener('click', () => setMode(false));
+            btnRealMode.addEventListener('click', () => setMode(true));
+
+            // Ağır Çekim Butonu
+            btnSlowMo.addEventListener('click', () => {
+                state.isSlowMo = !state.isSlowMo;
+                const ind = document.getElementById('slowMoIndicator');
+                const txt = document.getElementById('slowMoText');
+                if (state.isSlowMo) {
+                    ind.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+                    txt.textContent = 'Hız: Ağır Çekim (0.25x)';
+                    btnSlowMo.classList.add('border-amber-500/50', 'text-amber-300');
+                } else {
+                    ind.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                    txt.textContent = 'Hız: Normal';
+                    btnSlowMo.classList.remove('border-amber-500/50', 'text-amber-300');
+                }
+            });
+
+            // Oynat / Duraklat
+            btnPlayPause.addEventListener('click', () => {
+                state.isPlaying = !state.isPlaying;
+                document.getElementById('iconPause').classList.toggle('hidden', !state.isPlaying);
+                document.getElementById('iconPlay').classList.toggle('hidden', state.isPlaying);
+                document.getElementById('playPauseText').textContent = state.isPlaying ? 'Duraklat' : 'Devam Et';
+            });
+
+            // Sıfırla
+            btnReset.addEventListener('click', () => applyPreset('stepDown'));
+
+            // Ders Notları Aç/Kapa
+            toggleNotesBtn.addEventListener('click', () => {
+                const content = document.getElementById('notesContent');
+                const chev = document.getElementById('notesChevron');
+                const isHidden = content.classList.toggle('hidden');
+                chev.textContent = isHidden ? 'Göster ▼' : 'Gizle ▲';
+            });
+        }
+
+        function setMode(realistic) {
+            state.isRealistic = realistic;
+            const lossPanel = document.getElementById('lossControlsPanel');
+            const lossTag = document.getElementById('lossModeTag');
+            const lossSliders = [sliderCopperLoss, sliderCoreLoss, sliderFluxLeakage];
+
+            if (realistic) {
+                btnRealMode.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm';
+                btnIdealMode.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white';
+                lossPanel.classList.remove('opacity-50');
+                lossTag.textContent = 'Aktif';
+                lossTag.className = 'text-[11px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-semibold';
+                lossSliders.forEach(s => s.disabled = false);
+            } else {
+                btnIdealMode.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-500/20 text-sky-300 border border-sky-500/40 shadow-sm';
+                btnRealMode.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white';
+                lossPanel.classList.add('opacity-50');
+                lossTag.textContent = 'İdeal Modda Devre Dışı';
+                lossTag.className = 'text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-semibold';
+                lossSliders.forEach(s => s.disabled = true);
+            }
+            calculatePhysics();
+        }
+
+        // Hazır Ders Senaryoları
+        function applyPreset(type) {
+            if (type === 'stepDown') {
+                state.Vp = 220; state.Np = 400; state.Ns = 200; state.R_load = 20; state.freq = 50;
+                state.copperFactor = 0.8; state.coreLossBase = 20; state.fluxLeakage = 5;
+                setMode(true);
+            } else if (type === 'stepUp') {
+                state.Vp = 110; state.Np = 200; state.Ns = 600; state.R_load = 90; state.freq = 50;
+                state.copperFactor = 0.7; state.coreLossBase = 25; state.fluxLeakage = 4;
+                setMode(true);
+            } else if (type === 'highLoss') {
+                state.Vp = 240; state.Np = 500; state.Ns = 250; state.R_load = 15; state.freq = 80;
+                state.copperFactor = 2.4; state.coreLossBase = 95; state.fluxLeakage = 22;
+                setMode(true);
+            } else if (type === 'ideal') {
+                state.Vp = 220; state.Np = 500; state.Ns = 250; state.R_load = 25; state.freq = 50;
+                setMode(false);
+            }
+
+            // Slider pozisyonlarını güncelle
+            sliderVp.value = state.Vp;
+            sliderNp.value = state.Np;
+            sliderNs.value = state.Ns;
+            sliderLoad.value = state.R_load;
+            sliderFreq.value = state.freq;
+            sliderCopperLoss.value = state.copperFactor;
+            sliderCoreLoss.value = state.coreLossBase;
+            sliderFluxLeakage.value = state.fluxLeakage;
+
+            calculatePhysics();
+        }
+
+        // Başlatma
+        window.onload = function () {
+            resizeCanvases();
+            bindControls();
+            calculatePhysics();
+            requestAnimationFrame(animateLoop);
+        };
+    </script>
+</body>
+</html>
