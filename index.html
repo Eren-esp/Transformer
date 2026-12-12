@@ -369,7 +369,106 @@
                 </div>
             </div>
 
+            <!-- 4. Deney Verisi Kaydetme Kutusu -->
+            <div class="glass-panel rounded-2xl p-4 border-emerald-500/30 bg-gradient-to-br from-slate-900/90 to-emerald-950/20">
+                <div class="flex items-center justify-between mb-2.5">
+                    <div class="flex items-center gap-2">
+                        <span class="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-400">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+                        </span>
+                        <h2 class="text-sm font-bold text-emerald-300 uppercase tracking-wider">Deney Verisini Kaydet</h2>
+                    </div>
+                    <span id="saveToast" class="text-[11px] font-semibold text-emerald-300 bg-emerald-500/20 px-2.5 py-0.5 rounded-full border border-emerald-500/40 opacity-0 transition-opacity duration-300">
+                        ✓ Kaydedildi
+                    </span>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input id="inputExpNote" type="text" maxlength="40" placeholder="Deney etiketi / not (örn: Yüksek yük deneyi)" class="flex-1 bg-slate-950/90 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-slate-200 placeholder-slate-500 outline-none transition">
+                    <button id="btnSaveExperiment" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-1.5 transition-all whitespace-nowrap">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                        <span>Tabloya Ekle</span>
+                    </button>
+                </div>
+            </div>
+
         </div>
+
+        <!-- ALT TAM GENİŞLİK PANEL (12 Sütun): Laboratuvar Defteri, Karşılaştırma Grafiği ve Dışa Aktarma -->
+        <section class="lg:col-span-12 glass-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-sm sm:text-base font-bold text-white uppercase tracking-wider">Laboratuvar Defteri & Deney Kayıtları</h2>
+                            <span id="recordCountBadge" class="px-2 py-0.5 text-xs font-mono-tech font-bold rounded-full bg-slate-800 text-emerald-400 border border-slate-700">0 Kayıt</span>
+                        </div>
+                        <p class="text-xs text-slate-400">Farklı sarım oranları ve yük değerlerini kaydederek verim ve güç kayıplarını karşılaştırın.</p>
+                    </div>
+                </div>
+
+                <!-- Dışa Aktarma ve Temizleme Butonları -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <span id="actionFeedback" class="text-xs font-medium text-sky-300 hidden px-2"></span>
+                    <button id="btnExportCsv" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 flex items-center gap-1.5 transition disabled:opacity-40 disabled:cursor-not-allowed">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        <span>CSV (Excel) İndir</span>
+                    </button>
+                    <button id="btnCopyTable" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1.5 transition disabled:opacity-40 disabled:cursor-not-allowed">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+                        <span>Tabloyu Kopyala</span>
+                    </button>
+                    <button id="btnClearAll" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 flex items-center gap-1.5 transition disabled:opacity-40 disabled:cursor-not-allowed">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        <span id="clearAllText">Tümünü Temizle</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Karşılaştırma Grafiği Alanı (En az 1 kayıt varsa görünür) -->
+            <div id="comparisonChartBox" class="hidden bg-slate-950/80 rounded-xl p-3.5 border border-slate-800">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Deneyler Arası Verim (%) ve Güç (Pp vs Ps) Karşılaştırması</h3>
+                    <div class="flex items-center gap-4 text-[11px] text-slate-400">
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-400 inline-block"></span> Verim η (%)</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-cyan-400 inline-block"></span> Giriş Gücü Pp (W)</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block"></span> Çıkış Gücü Ps (W)</span>
+                    </div>
+                </div>
+                <div id="comparisonBarsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 max-h-[210px] overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- Kaydedilen Deneyler Tablosu -->
+            <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/60">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-900/95 text-slate-300 border-b border-slate-800 font-semibold uppercase text-[11px]">
+                            <th class="py-2.5 px-3">#</th>
+                            <th class="py-2.5 px-3">Etiket / Mod</th>
+                            <th class="py-2.5 px-3">Np / Ns (Oran)</th>
+                            <th class="py-2.5 px-3">Yük / Frek.</th>
+                            <th class="py-2.5 px-3 text-cyan-400">Vp (V)</th>
+                            <th class="py-2.5 px-3 text-amber-400">Vs (V)</th>
+                            <th class="py-2.5 px-3 text-cyan-300">Ip (A)</th>
+                            <th class="py-2.5 px-3 text-amber-300">Is (A)</th>
+                            <th class="py-2.5 px-3">Pp (W)</th>
+                            <th class="py-2.5 px-3">Ps (W)</th>
+                            <th class="py-2.5 px-3 text-rose-400">Kayıp (W)</th>
+                            <th class="py-2.5 px-3 text-emerald-400">Verim η</th>
+                            <th class="py-2.5 px-3 text-right">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody id="experimentTableBody" class="divide-y divide-slate-800/70 font-mono-tech text-slate-300">
+                        <!-- Satırlar JS ile doldurulacak -->
+                    </tbody>
+                </table>
+                <div id="emptyTableState" class="py-8 text-center text-slate-500 text-xs">
+                    Henüz kaydedilmiş deney verisi yok. Yukarıdaki <strong class="text-emerald-400">"Tabloya Ekle"</strong> butonunu kullanarak anlık ölçümleri laboratuvar defterine kaydedebilirsiniz.
+                </div>
+            </div>
+        </section>
     </main>
 
     <script>
@@ -379,6 +478,8 @@
          */
 
         // --- 1. UYGULAMA DURUMU (STATE) ---
+        const STORAGE_KEY = 'transformer_lab_experiments_v1';
+
         const state = {
             Vp: 220,            // Primer Etkin Gerilim (Volt)
             Np: 400,            // Primer Sarım Sayısı
@@ -392,7 +493,8 @@
             isPlaying: true,    // Animasyon oynatma durumu
             isSlowMo: false,    // Ağır çekim modu
             phase: 0,           // Anlık AC faz açısı (radyan)
-            oscHistory: []      // Osiloskop dalga geçmişi
+            oscHistory: [],     // Osiloskop dalga geçmişi
+            experiments: []     // Kaydedilen deney kayıtları
         };
 
         // Hesaplanan fiziksel büyüklükler
@@ -1119,52 +1221,99 @@
                 const isHidden = content.classList.toggle('hidden');
                 chev.textContent = isHidden ? 'Göster ▼' : 'Gizle ▲';
             });
+
+            // Deney Kaydetme ve Laboratuvar Defteri Kontrolleri
+            document.getElementById('btnSaveExperiment').addEventListener('click', saveCurrentExperiment);
+            document.getElementById('inputExpNote').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') saveCurrentExperiment();
+            });
+            document.getElementById('btnExportCsv').addEventListener('click', exportExperimentsToCSV);
+            document.getElementById('btnCopyTable').addEventListener('click', copyExperimentsTable);
+            document.getElementById('btnClearAll').addEventListener('click', handleClearAllExperiments);
         }
 
-        function setMode(realistic) {
-            state.isRealistic = realistic;
-            const lossPanel = document.getElementById('lossControlsPanel');
-            const lossTag = document.getElementById('lossModeTag');
-            const lossSliders = [sliderCopperLoss, sliderCoreLoss, sliderFluxLeakage];
-
-            if (realistic) {
-                btnRealMode.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm';
-                btnIdealMode.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white';
-                lossPanel.classList.remove('opacity-50');
-                lossTag.textContent = 'Aktif';
-                lossTag.className = 'text-[11px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-semibold';
-                lossSliders.forEach(s => s.disabled = false);
-            } else {
-                btnIdealMode.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-500/20 text-sky-300 border border-sky-500/40 shadow-sm';
-                btnRealMode.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white';
-                lossPanel.classList.add('opacity-50');
-                lossTag.textContent = 'İdeal Modda Devre Dışı';
-                lossTag.className = 'text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-semibold';
-                lossSliders.forEach(s => s.disabled = true);
+        // --- 10. DENEY VERİSİ KAYDETME, TABLO, GRAFİK VE DIŞA AKTARMA ---
+        function loadSavedExperiments() {
+            try {
+                const raw = window.localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        state.experiments = parsed;
+                    }
+                }
+            } catch (err) {
+                console.warn('Kayıtlı deneyler okunamadı:', err);
             }
-            calculatePhysics();
+            renderExperiments();
         }
 
-        // Hazır Ders Senaryoları
-        function applyPreset(type) {
-            if (type === 'stepDown') {
-                state.Vp = 220; state.Np = 400; state.Ns = 200; state.R_load = 20; state.freq = 50;
-                state.copperFactor = 0.8; state.coreLossBase = 20; state.fluxLeakage = 5;
-                setMode(true);
-            } else if (type === 'stepUp') {
-                state.Vp = 110; state.Np = 200; state.Ns = 600; state.R_load = 90; state.freq = 50;
-                state.copperFactor = 0.7; state.coreLossBase = 25; state.fluxLeakage = 4;
-                setMode(true);
-            } else if (type === 'highLoss') {
-                state.Vp = 240; state.Np = 500; state.Ns = 250; state.R_load = 15; state.freq = 80;
-                state.copperFactor = 2.4; state.coreLossBase = 95; state.fluxLeakage = 22;
-                setMode(true);
-            } else if (type === 'ideal') {
-                state.Vp = 220; state.Np = 500; state.Ns = 250; state.R_load = 25; state.freq = 50;
-                setMode(false);
+        function persistExperiments() {
+            try {
+                window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state.experiments));
+            } catch (err) {
+                console.warn('Deneyler kaydedilemedi:', err);
             }
+        }
 
-            // Slider pozisyonlarını güncelle
+        function saveCurrentExperiment() {
+            const noteInput = document.getElementById('inputExpNote');
+            const customNote = noteInput.value.trim();
+            const autoType = state.Ns > state.Np ? 'Yükseltici' : (state.Ns < state.Np ? 'Alçaltıcı' : 'İzolasyon');
+            const defaultLabel = `${autoType} (${state.isRealistic ? 'Gerçekçi' : 'İdeal'})`;
+
+            const record = {
+                id: Date.now() + Math.floor(Math.random() * 1000),
+                label: customNote || defaultLabel,
+                params: {
+                    Vp: state.Vp,
+                    Np: state.Np,
+                    Ns: state.Ns,
+                    freq: state.freq,
+                    R_load: state.R_load,
+                    isRealistic: state.isRealistic,
+                    copperFactor: state.copperFactor,
+                    coreLossBase: state.coreLossBase,
+                    fluxLeakage: state.fluxLeakage
+                },
+                results: {
+                    ratio: physics.ratio,
+                    Vs: physics.Vs,
+                    Ip: physics.Ip,
+                    Is: physics.Is,
+                    Pp: physics.Pp,
+                    Ps: physics.Ps,
+                    P_loss: physics.P_loss,
+                    P_copper: physics.P_copper,
+                    P_core: physics.P_core,
+                    efficiency: physics.efficiency
+                }
+            };
+
+            state.experiments.push(record);
+            persistExperiments();
+            renderExperiments();
+
+            noteInput.value = '';
+            const toast = document.getElementById('saveToast');
+            toast.classList.remove('opacity-0');
+            setTimeout(() => toast.classList.add('opacity-0'), 1800);
+        }
+
+        function restoreExperiment(id) {
+            const rec = state.experiments.find(item => item.id === id);
+            if (!rec) return;
+
+            const p = rec.params;
+            state.Vp = p.Vp;
+            state.Np = p.Np;
+            state.Ns = p.Ns;
+            state.freq = p.freq;
+            state.R_load = p.R_load;
+            state.copperFactor = p.copperFactor;
+            state.coreLossBase = p.coreLossBase;
+            state.fluxLeakage = p.fluxLeakage;
+
             sliderVp.value = state.Vp;
             sliderNp.value = state.Np;
             sliderNs.value = state.Ns;
@@ -1174,13 +1323,254 @@
             sliderCoreLoss.value = state.coreLossBase;
             sliderFluxLeakage.value = state.fluxLeakage;
 
-            calculatePhysics();
+            setMode(p.isRealistic);
+            showActionFeedback(`Deney parametreleri simülasyona yüklendi: "${rec.label}"`);
+        }
+
+        function deleteExperiment(id) {
+            state.experiments = state.experiments.filter(item => item.id !== id);
+            persistExperiments();
+            renderExperiments();
+        }
+
+        let clearConfirmTimer = null;
+        let pendingClearConfirm = false;
+
+        function handleClearAllExperiments() {
+            if (state.experiments.length === 0) return;
+            const btnText = document.getElementById('clearAllText');
+
+            if (!pendingClearConfirm) {
+                pendingClearConfirm = true;
+                btnText.textContent = 'Emin misiniz? Tekrar Tıklayın';
+                clearConfirmTimer = setTimeout(() => {
+                    pendingClearConfirm = false;
+                    btnText.textContent = 'Tümünü Temizle';
+                }, 3000);
+            } else {
+                clearTimeout(clearConfirmTimer);
+                pendingClearConfirm = false;
+                btnText.textContent = 'Tümünü Temizle';
+                state.experiments = [];
+                persistExperiments();
+                renderExperiments();
+                showActionFeedback('Tüm deney kayıtları temizlendi.');
+            }
+        }
+
+        function showActionFeedback(msg) {
+            const el = document.getElementById('actionFeedback');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 2600);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function renderExperiments() {
+            const tbody = document.getElementById('experimentTableBody');
+            const emptyState = document.getElementById('emptyTableState');
+            const countBadge = document.getElementById('recordCountBadge');
+            const chartBox = document.getElementById('comparisonChartBox');
+            const barsContainer = document.getElementById('comparisonBarsContainer');
+
+            const btnCsv = document.getElementById('btnExportCsv');
+            const btnCopy = document.getElementById('btnCopyTable');
+            const btnClear = document.getElementById('btnClearAll');
+
+            const count = state.experiments.length;
+            countBadge.textContent = `${count} Kayıt`;
+
+            btnCsv.disabled = count === 0;
+            btnCopy.disabled = count === 0;
+            btnClear.disabled = count === 0;
+
+            if (count === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                chartBox.classList.add('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            chartBox.classList.remove('hidden');
+
+            // Karşılaştırma grafiği için maksimum gücü bul
+            const maxPower = Math.max(10, ...state.experiments.map(e => Math.max(e.results.Pp, e.results.Ps)));
+
+            let rowsHtml = '';
+            let barsHtml = '';
+
+            state.experiments.forEach((rec, idx) => {
+                const num = idx + 1;
+                const p = rec.params;
+                const r = rec.results;
+
+                const modeBadge = p.isRealistic
+                    ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-sans">Gerçekçi</span>'
+                    : '<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[10px] font-sans">İdeal</span>';
+
+                const effColor = r.efficiency >= 90 ? 'text-emerald-400' : (r.efficiency >= 75 ? 'text-amber-400' : 'text-rose-400');
+
+                rowsHtml += `
+                    <tr class="hover:bg-slate-900/80 transition-colors">
+                        <td class="py-2.5 px-3 font-bold text-slate-400">${num}</td>
+                        <td class="py-2.5 px-3 font-sans">
+                            <div class="font-semibold text-slate-200">${escapeHtml(rec.label)}</div>
+                            <div class="mt-0.5">${modeBadge}</div>
+                        </td>
+                        <td class="py-2.5 px-3">
+                            <div>${p.Np} / ${p.Ns}</div>
+                            <div class="text-[10px] text-slate-500">(${r.ratio.toFixed(2)}:1)</div>
+                        </td>
+                        <td class="py-2.5 px-3 text-slate-400">${p.R_load}Ω · ${p.freq}Hz</td>
+                        <td class="py-2.5 px-3 text-cyan-300 font-semibold">${p.Vp.toFixed(1)}</td>
+                        <td class="py-2.5 px-3 text-amber-300 font-semibold">${r.Vs.toFixed(1)}</td>
+                        <td class="py-2.5 px-3 text-cyan-200">${r.Ip.toFixed(2)}</td>
+                        <td class="py-2.5 px-3 text-amber-200">${r.Is.toFixed(2)}</td>
+                        <td class="py-2.5 px-3">${r.Pp.toFixed(1)}</td>
+                        <td class="py-2.5 px-3">${r.Ps.toFixed(1)}</td>
+                        <td class="py-2.5 px-3 text-rose-400">${r.P_loss.toFixed(1)}</td>
+                        <td class="py-2.5 px-3 font-bold ${effColor}">%${r.efficiency.toFixed(1)}</td>
+                        <td class="py-2.5 px-3 text-right font-sans whitespace-nowrap">
+                            <button onclick="restoreExperiment(${rec.id})" title="Bu deneyin ayarlarını simülasyona yükle" class="px-2 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 text-[11px] font-semibold mr-1 transition">
+                                Yükle
+                            </button>
+                            <button onclick="deleteExperiment(${rec.id})" title="Kaydı sil" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-[11px] font-semibold transition">
+                                Sil
+                            </button>
+                        </td>
+                    </tr>
+                `;
+
+                const ppPct = Math.min(100, (r.Pp / maxPower) * 100);
+                const psPct = Math.min(100, (r.Ps / maxPower) * 100);
+
+                barsHtml += `
+                    <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800 flex flex-col gap-1.5">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="font-bold text-slate-200 truncate pr-2">#${num} ${escapeHtml(rec.label)}</span>
+                            <span class="font-mono-tech font-bold ${effColor}">%${r.efficiency.toFixed(1)}</span>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-emerald-400 rounded-full" style="width: ${r.efficiency}%"></div>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-cyan-400 rounded-full" style="width: ${ppPct}%"></div>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-amber-400 rounded-full" style="width: ${psPct}%"></div>
+                            </div>
+                        </div>
+                        <div class="flex justify-between text-[10px] font-mono-tech text-slate-400 pt-0.5">
+                            <span>Pp: ${r.Pp.toFixed(0)}W</span>
+                            <span>Ps: ${r.Ps.toFixed(0)}W</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            tbody.innerHTML = rowsHtml;
+            barsContainer.innerHTML = barsHtml;
+        }
+
+        function exportExperimentsToCSV() {
+            if (state.experiments.length === 0) return;
+
+            const headers = [
+                'Deney No', 'Etiket', 'Çalışma Modu', 'Np (Sarım)', 'Ns (Sarım)', 'Sarım Oranı (Np/Ns)',
+                'Yük Direnci (Ohm)', 'Frekans (Hz)', 'Vp (V)', 'Vs (V)', 'Ip (A)', 'Is (A)',
+                'Giriş Gücü Pp (W)', 'Çıkış Gücü Ps (W)', 'Bakır Kaybı (W)', 'Çekirdek Kaybı (W)',
+                'Toplam Kayıp (W)', 'Verim (%)'
+            ];
+
+            const lines = [headers.join(';')];
+
+            state.experiments.forEach((rec, idx) => {
+                const p = rec.params;
+                const r = rec.results;
+                const row = [
+                    idx + 1,
+                    `"${rec.label.replace(/"/g, '""')}"`,
+                    p.isRealistic ? 'Gerçekçi' : 'İdeal',
+                    p.Np,
+                    p.Ns,
+                    r.ratio.toFixed(2).replace('.', ','),
+                    p.R_load,
+                    p.freq,
+                    p.Vp.toFixed(1).replace('.', ','),
+                    r.Vs.toFixed(1).replace('.', ','),
+                    r.Ip.toFixed(2).replace('.', ','),
+                    r.Is.toFixed(2).replace('.', ','),
+                    r.Pp.toFixed(1).replace('.', ','),
+                    r.Ps.toFixed(1).replace('.', ','),
+                    r.P_copper.toFixed(1).replace('.', ','),
+                    r.P_core.toFixed(1).replace('.', ','),
+                    r.P_loss.toFixed(1).replace('.', ','),
+                    r.efficiency.toFixed(1).replace('.', ',')
+                ];
+                lines.push(row.join(';'));
+            });
+
+            // UTF-8 BOM ekleyerek Excel'de Türkçe karakterlerin sorunsuz açılmasını sağla
+            const csvContent = '\uFEFF' + lines.join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `transformator_deney_verileri_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showActionFeedback('CSV dosyası indirildi.');
+        }
+
+        function copyExperimentsTable() {
+            if (state.experiments.length === 0) return;
+
+            const headers = ['#', 'Etiket', 'Mod', 'Np/Ns', 'Vp (V)', 'Vs (V)', 'Ip (A)', 'Is (A)', 'Pp (W)', 'Ps (W)', 'Kayıp (W)', 'Verim (%)'];
+            const mdLines = [
+                '| ' + headers.join(' | ') + ' |',
+                '| ' + headers.map(() => '---').join(' | ') + ' |'
+            ];
+
+            state.experiments.forEach((rec, idx) => {
+                const p = rec.params;
+                const r = rec.results;
+                mdLines.push(`| ${idx + 1} | ${rec.label} | ${p.isRealistic ? 'Gerçekçi' : 'İdeal'} | ${p.Np}/${p.Ns} | ${p.Vp.toFixed(1)} | ${r.Vs.toFixed(1)} | ${r.Ip.toFixed(2)} | ${r.Is.toFixed(2)} | ${r.Pp.toFixed(1)} | ${r.Ps.toFixed(1)} | ${r.P_loss.toFixed(1)} | %${r.efficiency.toFixed(1)} |`);
+            });
+
+            const textToCopy = mdLines.join('\n');
+            const tempArea = document.createElement('textarea');
+            tempArea.value = textToCopy;
+            tempArea.style.position = 'fixed';
+            tempArea.style.opacity = '0';
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            try {
+                document.execCommand('copy');
+                showActionFeedback('Tablo Markdown formatında panoya kopyalandı!');
+            } catch (e) {
+                showActionFeedback('Kopyalama sırasında bir hata oluştu.');
+            }
+            document.body.removeChild(tempArea);
         }
 
         // Başlatma
         window.onload = function () {
             resizeCanvases();
             bindControls();
+            loadSavedExperiments();
             calculatePhysics();
             requestAnimationFrame(animateLoop);
         };
