@@ -1232,6 +1232,68 @@
             document.getElementById('btnClearAll').addEventListener('click', handleClearAllExperiments);
         }
 
+        // İdeal / Gerçekçi Çalışma Modu Ayarı
+        function setMode(realistic) {
+            state.isRealistic = Boolean(realistic);
+            const lossPanel = document.getElementById('lossControlsPanel');
+            const lossTag = document.getElementById('lossModeTag');
+
+            if (state.isRealistic) {
+                btnRealMode.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm';
+                btnIdealMode.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white';
+                lossPanel.classList.remove('opacity-50');
+                lossTag.textContent = 'Aktif';
+                lossTag.className = 'text-[11px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-semibold';
+                sliderCopperLoss.disabled = false;
+                sliderCoreLoss.disabled = false;
+                sliderFluxLeakage.disabled = false;
+            } else {
+                btnIdealMode.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-500/20 text-sky-300 border border-sky-500/40 shadow-sm';
+                btnRealMode.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white';
+                lossPanel.classList.add('opacity-50');
+                lossTag.textContent = 'Devre Dışı (İdeal)';
+                lossTag.className = 'text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-semibold';
+                sliderCopperLoss.disabled = true;
+                sliderCoreLoss.disabled = true;
+                sliderFluxLeakage.disabled = true;
+            }
+
+            calculatePhysics();
+        }
+
+        // Hazır Ders Senaryolarını Uygulama
+        function applyPreset(presetName) {
+            const presets = {
+                stepDown: { Vp: 220, Np: 400, Ns: 200, R_load: 20, freq: 50, isRealistic: true, copperFactor: 0.8, coreLossBase: 20, fluxLeakage: 5 },
+                stepUp:   { Vp: 110, Np: 200, Ns: 600, R_load: 80, freq: 50, isRealistic: true, copperFactor: 0.7, coreLossBase: 15, fluxLeakage: 4 },
+                highLoss: { Vp: 240, Np: 400, Ns: 200, R_load: 10, freq: 75, isRealistic: true, copperFactor: 2.5, coreLossBase: 95, fluxLeakage: 22 },
+                ideal:    { Vp: 220, Np: 400, Ns: 200, R_load: 20, freq: 50, isRealistic: false, copperFactor: 0, coreLossBase: 0, fluxLeakage: 0 }
+            };
+
+            const cfg = presets[presetName];
+            if (!cfg) return;
+
+            state.Vp = cfg.Vp;
+            state.Np = cfg.Np;
+            state.Ns = cfg.Ns;
+            state.R_load = cfg.R_load;
+            state.freq = cfg.freq;
+            state.copperFactor = cfg.copperFactor;
+            state.coreLossBase = cfg.coreLossBase;
+            state.fluxLeakage = cfg.fluxLeakage;
+
+            sliderVp.value = state.Vp;
+            sliderNp.value = state.Np;
+            sliderNs.value = state.Ns;
+            sliderLoad.value = state.R_load;
+            sliderFreq.value = state.freq;
+            sliderCopperLoss.value = state.copperFactor;
+            sliderCoreLoss.value = state.coreLossBase;
+            sliderFluxLeakage.value = state.fluxLeakage;
+
+            setMode(cfg.isRealistic);
+        }
+
         // --- 10. DENEY VERİSİ KAYDETME, TABLO, GRAFİK VE DIŞA AKTARMA ---
         function loadSavedExperiments() {
             try {
